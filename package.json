@@ -1,0 +1,13 @@
+{
+  "name": "btrade-v1-node-only",
+  "version": "2.0.0",
+  "private": true,
+  "description": "BTrade market intelligence and trading journal \u2014 Node.js built-ins only",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d13">
+  <title>BTrade — Trading Intelligence Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="BTrade home"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 5h13a8 8 0 0 1 2 15.7A7.3 7.3 0 0 1 20 34H8V5Zm7 6v7h5a3.5 3.5 0 1 0 0-7h-5Zm0 13v4h5a2 2 0 1 0 0-4h-5Z" fill="currentColor"/><path d="M28 5v8" stroke="#63d9e8" stroke-width="2" stroke-linecap="round"/></svg></span><span>BTRADE<small>MARKET INTELLIGENCE</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
+      <button class="nav-item" data-view="journal"><span>▤</span> Trade journal</button>
+      <button class="nav-item" data-view="analytics"><span>⌁</span> Analytics</button>
+      <div class="nav-label">INTELLIGENCE</div>
+      <button class="nav-item" data-view="jarvis"><span class="nav-ai">✳</span> JARVIS AI <i class="live-dot"></i></button>
+      <button class="nav-item" data-view="calendar"><span>▦</span> Economic calendar</button>
+      <button class="nav-item" data-view="news"><span>◉</span> Market news</button>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="live-dot"></span><div><b>LOCAL SYSTEM</b><small>Database connected</small></div></div>
+        <div class="profile"><div class="avatar">B</div><div><b>TRADER WORKSPACE</b><small id="timezone-label">Detecting timezone…</small></div><span class="more">···</span></div>
+        <div class="version">BTRADE v1.0.0 <span>BUILD 001</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">WORKSPACE <span>/</span> <b id="page-name">OVERVIEW</b></div>
+        <div class="top-actions"><div class="market-status"><span class="live-dot"></span> SYSTEM ONLINE</div><div class="top-date" id="clock">--:--:--</div><button class="icon-button" id="refresh-btn" title="Refresh">↻</button></div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="page-heading"><div><div class="eyebrow">MONDAY / MARKET DESK</div><h1>Trading overview<span class="accent">.</span></h1><p>Your edge is built one decision at a time.</p></div><button class="primary-btn" id="quick-add">＋ Record a trade</button></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top">NET P&L <span class="stat-icon">↗</span></div><div class="stat-value" id="stat-pnl">$0.00</div><div class="stat-foot"><span class="muted">All recorded trades</span><span class="positive" id="pnl-sub">—</span></div></article>
+          <article class="stat-card"><div class="stat-top">WIN RATE <span class="stat-icon">◎</span></div><div class="stat-value" id="stat-win">0.0%</div><div class="stat-foot"><span class="muted">Winning trades</span><span id="win-sub">0 / 0</span></div></article>
+          <article class="stat-card"><div class="stat-top">TOTAL TRADES <span class="stat-icon">⌗</span></div><div class="stat-value" id="stat-count">0</div><div class="stat-foot"><span class="muted">Journal entries</span><span class="neutral">Lifetime</span></div></article>
+          <article class="stat-card"><div class="stat-top">PROFIT FACTOR <span class="stat-icon">◈</span></div><div class="stat-value" id="stat-pf">—</div><div class="stat-foot"><span class="muted">Gross profit / loss</span><span class="neutral">Lifetime</span></div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel performance-panel">
+            <div class="panel-head"><div><div class="eyebrow">PERFORMANCE</div><h2>Equity curve</h2></div><span class="pill">ALL TIME</span></div>
+            <div class="chart-wrap"><canvas id="equity-chart"></canvas><div class="empty-chart" id="chart-empty">Your equity curve will appear after your first trade.</div></div>
+            <div class="chart-legend"><span><i class="legend-line"></i> Cumulative P&L</span><span id="chart-total">$0.00 total</span></div>
+          </article>
+          <article class="panel session-panel">
+            <div class="panel-head"><div><div class="eyebrow">GLOBAL MARKETS</div><h2>Session monitor</h2></div><span class="pill">LIVE CLOCK</span></div>
+            <div class="session-list" id="session-list"></div>
+            <div class="session-note"><span class="live-dot"></span> Session status uses IANA time zones and DST-aware local clocks.</div>
+          </article>
+        </div>
+
+        <div class="content-grid lower-grid">
+          <article class="panel recent-panel">
+            <div class="panel-head"><div><div class="eyebrow">LATEST ACTIVITY</div><h2>Recent trades</h2></div><button class="text-btn" data-goto="journal">View journal ↗</button></div>
+            <div class="table-scroll"><table><thead><tr><th>PAIR</th><th>POSITION</th><th>SESSION</th><th>DATE</th><th class="right">P&L</th></tr></thead><tbody id="recent-body"></tbody></table></div>
+            <div class="table-empty" id="recent-empty">No trades recorded yet. Start with your first entry.</div>
+          </article>
+          <article class="panel jarvis-mini">
+            <div class="jarvis-orb"><div class="orb-core"></div><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div></div>
+            <div class="eyebrow cyan">JARVIS INTELLIGENCE</div><h2>Stay ahead of the market.</h2><p>Review macro catalysts, breaking headlines and currency exposure before your next decision.</p>
+            <button class="secondary-btn" data-goto="jarvis">Open JARVIS console <span>↗</span></button>
+            <div class="mini-foot"><span class="live-dot"></span> MARKET SCAN AVAILABLE</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-journal">
+        <div class="page-heading"><div><div class="eyebrow">TRADE MANAGEMENT</div><h1>Trade journal<span class="accent">.</span></h1><p>A structured record of every market decision.</p></div><button class="primary-btn" id="journal-add">＋ New trade</button></div>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">EXECUTION LOG</div><h2>All trades</h2></div><input class="search-input" id="trade-search" placeholder="Search pair or session…"></div>
+          <div class="table-scroll"><table><thead><tr><th>PAIR</th><th>POSITION</th><th>SESSION</th><th>OPENED AT</th><th>ENTRY / EXIT</th><th class="right">P&L</th><th></th></tr></thead><tbody id="journal-body"></tbody></table></div>
+          <div class="table-empty" id="journal-empty">Your journal is empty. Record your first trade to begin.</div>
+        </article>
+      </section>
+
+      <section class="view" id="view-analytics">
+        <div class="page-heading"><div><div class="eyebrow">EDGE & CONSISTENCY</div><h1>Analytics<span class="accent">.</span></h1><p>Understand what is working — and where risk is accumulating.</p></div></div>
+        <div class="stat-grid compact-stats">
+          <article class="stat-card"><div class="stat-top">AVERAGE WIN</div><div class="stat-value" id="avg-win">$0.00</div></article>
+          <article class="stat-card"><div class="stat-top">AVERAGE LOSS</div><div class="stat-value" id="avg-loss">$0.00</div></article>
+          <article class="stat-card"><div class="stat-top">BEST TRADE</div><div class="stat-value positive" id="best-trade">$0.00</div></article>
+          <article class="stat-card"><div class="stat-top">WORST TRADE</div><div class="stat-value negative" id="worst-trade">$0.00</div></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-head"><div><div class="eyebrow">PAIR BREAKDOWN</div><h2>Performance by pair</h2></div></div><div id="pair-breakdown" class="breakdown-list"></div></article>
+          <article class="panel"><div class="panel-head"><div><div class="eyebrow">SESSION BREAKDOWN</div><h2>Performance by session</h2></div></div><div id="session-breakdown" class="breakdown-list"></div></article>
+        </div>
+      </section>
+
+      <section class="view" id="view-jarvis">
+        <div class="page-heading"><div><div class="eyebrow cyan">TACTICAL MARKET INTELLIGENCE</div><h1>J.A.R.V.I.S<span class="accent">.</span></h1><p>Just A Rather Very Intelligent System — your market briefing desk.</p></div><span class="ai-status"><i class="live-dot"></i> CORE ONLINE</span></div>
+        <div class="jarvis-layout">
+          <article class="panel jarvis-console">
+            <div class="console-top"><div class="console-label"><span class="pulse-ring">✳</span><div><b>JARVIS CORE</b><small>MARKET INTELLIGENCE ENGINE / V2</small></div></div><span class="pill cyan-pill">STANDBY</span></div>
+            <div class="radar"><div class="radar-grid"></div><div class="radar-sweep"></div><div class="radar-center">B</div><span class="radar-tag tag-a">MACRO</span><span class="radar-tag tag-b">FX FLOW</span><span class="radar-tag tag-c">GEO-POL</span><span class="radar-tag tag-d">RISK</span></div>
+            <div class="console-metrics"><div><small>NEWS SOURCES</small><b id="source-count">—</b></div><div><small>CALENDAR EVENTS</small><b id="event-count">—</b></div><div><small>LAST SCAN</small><b id="last-scan">NOT RUN</b></div></div>
+            <div class="strategy-config">
+              <div class="strategy-heading"><div><small>PERSONAL STRATEGY PROFILE</small><b>Configure your research preferences</b></div><span class="pill">EDITABLE</span></div>
+              <div class="strategy-fields">
+                <label>STRATEGY STYLE<select id="strategy-style"><option value="trend">Trend following</option><option value="breakout">Breakout</option><option value="mean">Mean reversion</option><option value="fundamental">Fundamental / macro</option></select></label>
+                <label>PREFERRED SESSION<select id="strategy-session"><option value="ANY">Any session</option><option value="ASIA">Asia</option><option value="LONDON">London</option><option value="NEW YORK">New York</option></select></label>
+                <label>RISK PROFILE<select id="strategy-risk"><option value="moderate">Moderate</option><option value="conservative">Conservative</option><option value="high">Higher volatility tolerance</option></select></label>
+              </div>
+              <button class="primary-btn scan-btn" id="run-scan">✳ Scan market with JARVIS</button>
+              <p class="strategy-footnote">Rankings use available macro headlines and scheduled-event exposure. Live prices and technical indicators are not connected.</p>
+            </div>
+            <div class="disclaimer">JARVIS is an information assistant, not an execution system. Always verify primary sources and manage risk independently.</div>
+          </article>
+          <article class="panel intel-panel"><div class="panel-head"><div><div class="eyebrow cyan">INTELLIGENCE REPORT</div><h2>Market assessment</h2></div><span class="pill">LIVE CONTEXT</span></div><div id="jarvis-output" class="jarvis-output"><div class="output-placeholder"><span>✳</span><b>Awaiting your command.</b><p>Run a scan to identify the most material developments, understand their potential market effects and review currency exposure.</p></div></div></article>
+        </div>
+        <article class="panel opportunities-panel">
+          <div class="panel-head"><div><div class="eyebrow cyan">CURRENCY UNIVERSE</div><h2>Market opportunities</h2><p class="panel-subtitle">FX pairs ranked by strategy fit and macro catalysts</p></div><span class="pill">28 FX PAIRS</span></div>
+          <div class="table-scroll"><table><thead><tr><th>PAIR</th><th>STRATEGY FIT</th><th>MACRO BIAS</th><th>VOLATILITY</th><th>KEY CATALYST</th><th>RESEARCH PRIORITY</th></tr></thead><tbody id="opportunities-body"><tr><td colspan="6" class="table-empty">Run a JARVIS scan to rank the currency universe.</td></tr></tbody></table></div>
+          <p class="strategy-footnote">Relative research-priority estimates only — not forecasts, entry signals or trade recommendations.</p>
+        </article>
+        <div class="content-grid jarvis-bottom"><article class="panel"><div class="panel-head"><div><div class="eyebrow">HIGH-IMPACT WATCH</div><h2>Upcoming catalysts</h2></div><button class="text-btn" data-goto="calendar">Full calendar ↗</button></div><div id="jarvis-events" class="event-stack"></div></article><article class="panel"><div class="panel-head"><div><div class="eyebrow">SOURCE MONITOR</div><h2>News pulse</h2></div><button class="text-btn" data-goto="news">All headlines ↗</button></div><div id="jarvis-news" class="headline-stack"></div></article></div>
+      </section>
+
+      <section class="view" id="view-calendar">
+        <div class="page-heading"><div><div class="eyebrow">MACROECONOMIC EVENTS</div><h1>Economic calendar<span class="accent">.</span></h1><p>A rolling seven-day view of scheduled macroeconomic catalysts.</p></div><span class="pill warning-pill">DATA STATUS: DEMO</span></div>
+        <div class="notice"><b>Calendar data status: DEMO</b><span>The calendar displays a rolling seven-day window. Events are illustrative placeholders, not a verified live schedule. Connect a licensed provider for confirmed dates, forecasts and actuals.</span></div>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">EVENT MONITOR / NEXT 7 DAYS</div><h2>Upcoming events</h2></div><span class="pill">YOUR LOCAL TIME</span></div><div class="calendar-range" id="calendar-range">NEXT 7 DAYS</div><div id="calendar-list" class="calendar-list"></div></article>
+      </section>
+
+      <section class="view" id="view-news">
+        <div class="page-heading"><div><div class="eyebrow">GLOBAL MARKET MONITOR</div><h1>Market news<span class="accent">.</span></h1><p>Headlines gathered from configured public RSS feeds.</p></div><button class="secondary-btn" id="news-refresh">↻ Refresh feeds</button></div>
+        <div class="notice"><b>Source transparency</b><span>Headlines are fetched from public RSS endpoints where available. RSS availability is not guaranteed; X requires an authorized API integration. Verify the original article before acting.</span></div>
+        <div class="news-grid" id="news-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="trade-modal">
+    <form class="trade-modal" id="trade-form">
+      <div class="modal-head"><div><div class="eyebrow">NEW JOURNAL ENTRY</div><h2>Record a trade</h2></div><button type="button" class="close-btn" id="close-modal">×</button></div>
+      <div class="form-grid">
+        <label>FOREX PAIR<input name="pair" placeholder="EURUSD" maxlength="8" required value="EURUSD"></label>
+        <label>POSITION<select name="position"><option value="LONG">LONG / BUY</option><option value="SHORT">SHORT / SELL</option></select></label>
+        <label>REALIZED P&L (USD)<input name="pnl" type="number" step="0.01" placeholder="125.50" required></label>
+        <label>LOT SIZE <input name="lot_size" type="number" min="0" step="0.01" placeholder="0.10"></label>
+        <label>ENTRY PRICE <input name="entry_price" type="number" step="any" placeholder="Optional"></label>
+        <label>EXIT PRICE <input name="exit_price" type="number" step="any" placeholder="Optional"></label>
+        <label class="full">OPENED AT <input name="opened_at" id="opened-at" type="datetime-local" required></label>
+        <div class="session-preview full"><div><small>AUTO-DETECTED TRADING SESSION</small><b id="session-preview">—</b></div><span id="timezone-preview">Detecting timezone…</span></div>
+        <label class="full">TRADE NOTES <textarea name="notes" rows="3" placeholder="Setup, thesis, execution, emotions…"></textarea></label>
+      </div>
+      <div class="modal-actions"><span>Session is calculated using your device timezone.</span><button class="primary-btn" type="submit">Save trade <span>↗</span></button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
