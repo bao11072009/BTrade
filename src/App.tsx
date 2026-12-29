@@ -4,7 +4,7 @@ import {
   ChevronDown, CircleHelp, Command, Download, ExternalLink, FileText, Filter,
   Gauge, LayoutDashboard, Menu, MoreHorizontal, Newspaper, Plus, RefreshCw,
   Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, TrendingUp,
-  Wallet, X, Zap
+  Upload, Wallet, X, Zap
 } from 'lucide-react';
 import { ParticleAgent, type ParticleAgentState } from './components/ParticleAgent';
 
@@ -28,6 +28,33 @@ const NAV: {id:Page;label:string;icon:any;group:string}[] = [
 const money = (n:number) => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
 const dateLabel = (s:string) => { const d=new Date(s); return Number.isNaN(d.getTime())?'—':d.toLocaleString([], {month:'short',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); };
 
+const DB_NAME='btrade-local', DB_VERSION=1, STORE_NAME='trades';
+function openTradeDB():Promise<IDBDatabase>{
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB is unavailable in this browser.'));return;}
+    const request=indexedDB.open(DB_NAME,DB_VERSION);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(STORE_NAME))db.createObjectStore(STORE_NAME,{keyPath:'id'});};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error('Could not open local database.'));
+  });
+}
+async function readLocalTrades():Promise<Trade[]>{
+  const db=await openTradeDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readonly'),request=tx.objectStore(STORE_NAME).getAll();request.onsuccess=()=>{db.close();resolve((request.result||[]) as Trade[]);};request.onerror=()=>{db.close();reject(request.error);};});
+}
+async function writeLocalTrade(trade:Trade):Promise<void>{
+  const db=await openTradeDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(trade);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});
+}
+async function removeLocalTrade(id:number):Promise<void>{
+  const db=await openTradeDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).delete(id);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});
+}
+async function replaceLocalTrades(trades:Trade[]):Promise<void>{
+  const db=await openTradeDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readwrite'),store=tx.objectStore(STORE_NAME);store.clear();trades.forEach(t=>store.put(t));tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});
+}
+
 export default function App(){
   const [page,setPage]=useState<Page>('overview');
   const [trades,setTrades]=useState<Trade[]>([]);
@@ -47,6 +74,7 @@ export default function App(){
   const [calendarMode,setCalendarMode]=useState<'month'|'year'>(()=>localStorage.getItem('btrade-calendar-mode')==='year'?'year':'month');
   const [startingBalance,setStartingBalance]=useState(()=>{const raw=localStorage.getItem('btrade-starting-balance');const v=raw===null?0:Number(raw);return Number.isFinite(v)?v:0;});
   const [calendarYear,setCalendarYear]=useState(new Date().getFullYear());
+  const importInput=useRef<HTMLInputElement>(null);
   useEffect(()=>{localStorage.setItem('btrade-starting-balance',String(startingBalance));},[startingBalance]);
   useEffect(()=>{localStorage.setItem('btrade-dark-mode',String(dark));},[dark]);
   useEffect(()=>{localStorage.setItem('btrade-calendar-mode',calendarMode);},[calendarMode]);
@@ -55,15 +83,19 @@ export default function App(){
   const notify=useCallback((s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2800)},[]);
   const refresh=useCallback(async()=>{
     setLoading(true);
-    let localTrades:Trade[]=[];
-    try{const raw=localStorage.getItem('btrade-trades-cache');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))localTrades=parsed;}}catch(e){console.error('Local trade backup could not be read',e);}
+    let backup:Trade[]=[];
+    try{const raw=localStorage.getItem('btrade-trades-cache');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))backup=parsed;}}catch(e){console.error('Legacy browser backup could not be read',e);}
     try{
-      const [t,n,c]=await Promise.all([fetch('/api/trades'),fetch('/api/news'),fetch('/api/calendar')]);
-      if(t.ok){const remote:Trade[]=await t.json();if(remote.length){setTrades(remote);}else if(localTrades.length){setTrades(localTrades);fetch('/api/trades/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({trades:localTrades})}).catch(()=>{});}else setTrades([]);}
-      else if(localTrades.length)setTrades(localTrades);
+      let local=await readLocalTrades();
+      if(!local.length&&backup.length){await replaceLocalTrades(backup);local=backup;notify('Your previous browser backup has been moved into local storage.');}
+      setTrades(local);
+    }catch(e){console.error('IndexedDB unavailable; using browser backup.',e);setTrades(backup);notify('Local database unavailable. Showing the browser backup.');}
+    try{
+      const [n,c]=await Promise.all([fetch('/api/news'),fetch('/api/calendar')]);
       if(n.ok){const d=await n.json();setNews(d.items||[])}
       if(c.ok){const d=await c.json();setCalendar(d.events||[])}
-    }catch{if(localTrades.length)setTrades(localTrades);notify(localTrades.length?'Showing your browser backup; server sync is unavailable.':'Could not connect to the BTrade server.');}finally{setLoading(false)}
+    }catch{notify('Market feeds are temporarily unavailable. Your local journal remains available.');}
+    finally{setLoading(false)}
   },[notify]);
   useEffect(()=>{refresh()},[refresh]);
   const stats=useMemo(()=>{
@@ -77,12 +109,14 @@ export default function App(){
     try{
       const opened=new Date(form.opened_at);
       const payload={...form,pnl:Number(form.pnl),entry_price:form.entry_price?Number(form.entry_price):null,exit_price:form.exit_price?Number(form.exit_price):null,lot_size:form.lot_size?Number(form.lot_size):null,opened_at:opened.toISOString(),closed_at:null,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,session:sessionFor(opened)};
-      const r=await fetch('/api/trades',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-      const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save trade');
-      setTrades(v=>[d,...v]);setModal(false);setForm(v=>({...v,pnl:'',entry_price:'',exit_price:'',lot_size:'',notes:''}));notify('Trade added to your journal.');
+      const d:Trade={...payload,id:Date.now()};
+      await writeLocalTrade(d);
+      setTrades(v=>[d,...v]);setModal(false);setForm(v=>({...v,pnl:'',entry_price:'',exit_price:'',lot_size:'',notes:''}));notify('Trade saved on this device.');
     }catch(err:any){notify(err.message||'Could not save trade.')}finally{setBusy(false)}
   };
-  const deleteTrade=async(id:number)=>{if(!confirm('Delete this journal entry?'))return;try{const r=await fetch(`/api/trades/${id}`,{method:'DELETE'});if(!r.ok)throw new Error();setTrades(v=>v.filter(t=>t.id!==id));notify('Trade deleted.')}catch{notify('Could not delete this trade.')}};
+  const deleteTrade=async(id:number)=>{if(!confirm('Delete this journal entry?'))return;try{await removeLocalTrade(id);setTrades(v=>v.filter(t=>t.id!==id));notify('Trade deleted from this device.')}catch{notify('Could not delete this trade.')}};
+  const exportBackup=()=>{const blob=new Blob([JSON.stringify({app:'BTrade',version:1,exportedAt:new Date().toISOString(),trades},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`btrade-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);notify('Backup exported. Keep the file somewhere safe.');};
+  const importBackup=async(file?:File)=>{if(!file)return;try{const parsed=JSON.parse(await file.text());const incoming=Array.isArray(parsed)?parsed:parsed.trades;if(!Array.isArray(incoming))throw new Error('This file is not a valid BTrade backup.');if(!confirm(`Import ${incoming.length} trades? This will replace the current local journal.`))return;const valid=incoming.filter((t:any)=>t&&Number.isFinite(Number(t.id))&&typeof t.pair==='string'&&['LONG','SHORT'].includes(t.position)&&Number.isFinite(Number(t.pnl))&&t.opened_at&&t.session).map((t:any)=>({...t,id:Number(t.id),pnl:Number(t.pnl)})) as Trade[];await replaceLocalTrades(valid);setTrades(valid);notify(`Imported ${valid.length} trades successfully.`);}catch(e:any){notify(e.message||'Could not import this backup.');}finally{if(importInput.current)importInput.current.value='';}};
   const runScan=async()=>{
     setJarvisState('thinking');setBusy(true);
     try{
@@ -102,7 +136,7 @@ export default function App(){
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><ShieldCheck size={16}/></div><b>Personal workspace</b><p>Your records stay in your BTrade journal.</p><span>LOCAL DATA · V2</span></div><button className="nav-link" onClick={()=>setDark(v=>!v)}><Settings2 size={17}/><span>{dark?'Light appearance':'Appearance'}</span></button><div className="profile-row"><div className="avatar">GB</div><div><b>Workspace owner</b><small>Personal account</small></div><MoreHorizontal size={18}/></div></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><b>{title}</b></div><div className="top-actions"><div className="global-search"><Search size={16}/><input placeholder="Search your journal..." value={query} onChange={e=>setQuery(e.target.value)}/><kbd>⌘ K</kbd></div><button className="icon-btn" aria-label="Refresh data" onClick={refresh}><RefreshCw size={17}/></button><button className="icon-btn" aria-label="Notifications"><Bell size={17}/><i/></button><div className="top-avatar">GB</div></div></header>
+      <header className="topbar"><div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><b>{title}</b></div><div className="top-actions"><button className="icon-btn" title="Export local backup" aria-label="Export backup" onClick={exportBackup}><Download size={16}/></button><button className="icon-btn" title="Import local backup" aria-label="Import backup" onClick={()=>importInput.current?.click()}><Upload size={16}/></button><input ref={importInput} type="file" accept="application/json,.json" style={{display:'none'}} onChange={e=>importBackup(e.target.files?.[0])}/><div className="global-search"><Search size={16}/><input placeholder="Search your journal..." value={query} onChange={e=>setQuery(e.target.value)}/><kbd>⌘ K</kbd></div><button className="icon-btn" aria-label="Refresh data" onClick={refresh}><RefreshCw size={17}/></button><button className="icon-btn" aria-label="Notifications"><Bell size={17}/><i/></button><div className="top-avatar">GB</div></div></header>
       <div className={"page-content page-enter page-"+page} key={page}>
         <div className="page-head"><div><div className="eyebrow">{page==='jarvis'?'INTELLIGENCE SYSTEM':page==='overview'?'MONDAY / MARKET DESK':'BTRADE / '+title.toUpperCase()}</div><h1>{title}<span className="title-period">.</span></h1><p>{page==='overview'?'A clearer view of your trading activity and market context.':page==='jarvis'?'A focused intelligence layer for reviewing market context.':'A structured view of your trading workspace.'}</p></div><div className="head-actions"><span className="sync-label"><i/> {loading?'Syncing':'Workspace synced'}</span>{page!=='jarvis'&&<button className="btn-primary" onClick={()=>setModal(true)}><Plus size={16}/> Record a trade</button>}</div></div>
         {page==='overview'&&<Overview stats={stats} trades={trades} news={news} onGo={go} onAdd={()=>setModal(true)} startingBalance={startingBalance} setStartingBalance={setStartingBalance} dark={dark}/>}
