@@ -162,7 +162,7 @@ void main() {
   col += white * photon * 0.18;
   col += vec3(0.025, 0.008, 0.014) * grain * 0.20;
 
-  float vignette = smoothstep(1.25, 0.18, length(uv * vec2(0.82, 1.0)));
+  float vignette = (1.0 - smoothstep(0.18, 1.25, length(uv * vec2(0.82, 1.0))));
   col *= mix(0.58, 1.0, vignette);
   col *= uIntensity;
   float alpha = clamp(disc * 0.98 + photon + corona * 0.32 + jet * 0.72
@@ -293,7 +293,7 @@ export default function EtchedAccretion({
       const render = (now: number) => {
         if (!context || !shaderProgram || lost) return;
         if (!start) start = now;
-        const dt = reducedMotion.matches ? 0 : Math.min((now - start) * 0.001, 120);
+        const dt = reducedMotion.matches ? 0 : (now - start) * 0.001;
         pointer.x += (target.x - pointer.x) * 0.055;
         pointer.y += (target.y - pointer.y) * 0.055;
         context.useProgram(shaderProgram);
