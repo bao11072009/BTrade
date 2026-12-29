@@ -6,7 +6,8 @@ const path = require("node:path");
 const { URL } = require("node:url");
 
 const ROOT = __dirname;
-const PUBLIC = path.join(ROOT, "public");
+const DIST = path.join(ROOT, "dist");
+const PUBLIC = fs.existsSync(path.join(DIST, "index.html")) ? DIST : path.join(ROOT, "public");
 const DATA_FILE = path.join(ROOT, "btrade-data.json");
 const PORT = Number(process.env.PORT || 3000);
 let store = { nextId: 1, trades: [] };
@@ -124,11 +125,11 @@ function buildReport(strategy,news,events){
     :"No high-priority development was detected in the currently available RSS headlines. This does not mean the market is event-free.";
   return {summary,topNews,currencyImpact,limitations:`Profile: ${strategy.style||"trend following"} / ${strategy.session||"ANY"} session / ${strategy.risk||"moderate"} risk. Pair rankings are macro research-priority estimates based on the available RSS headlines and supplied calendar feed. ${upcoming.length} calendar item(s) fall within the next seven days. This version has no live FX prices, technical indicators, verified consensus estimates or licensed live economic calendar; it cannot identify technical setups or reliably predict direction.`};
 }
-const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".ico":"image/x-icon"};
+const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".ico":"image/x-icon",".woff":"font/woff",".woff2":"font/woff2",".webp":"image/webp",".mjs":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".txt":"text/plain; charset=utf-8"};
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,"http://localhost");
   try{
-    if(req.method==="GET"&&url.pathname==="/api/health")return send(res,200,{ok:true,version:"2.0.0",storage:"JSON file",dependencies:[]});
+    if(req.method==="GET"&&url.pathname==="/api/health")return send(res,200,{ok:true,version:"3.0.0",storage:"JSON file",dependencies:[]});
     if(req.method==="GET"&&url.pathname==="/api/trades")return send(res,200,store.trades.slice().sort((a,b)=>new Date(b.opened_at)-new Date(a.opened_at)));
     if(req.method==="POST"&&url.pathname==="/api/trades"){
       const t=await readBody(req),pair=String(t.pair||"").toUpperCase().replace(/[^A-Z0-9_]/g,"").slice(0,12),position=String(t.position||"").toUpperCase(),pnl=Number(t.pnl);
@@ -172,4 +173,4 @@ const server=http.createServer(async(req,res)=>{
     send(res,405,{error:"Method not allowed"});
   }catch(e){console.error(e);send(res,500,{error:e.message||"Server error"});}
 });
-server.listen(PORT,()=>console.log(`BTrade v2.0 running at http://localhost:${PORT}`));
+server.listen(PORT,()=>console.log(`BTrade v3.0 running at http://localhost:${PORT}`));

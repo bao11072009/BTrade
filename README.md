@@ -1,56 +1,47 @@
-# BTrade v2.0 — Corbel-inspired interface + JARVIS particle agent
+# BTrade v3.0
+
+BTrade is a trading journal and market-context workspace. It uses a React + TypeScript frontend (Vite), a Node.js built-in HTTP backend, and JSON-file storage. The JARVIS page uses the supplied Particle Agent WebGL component.
 
 ## Requirements
-- Node.js 18 or newer (Node.js 22 LTS is recommended)
-- No Python, no Visual Studio Build Tools, no npm packages
+- Node.js 18 or newer
+- npm
 
-## Start on Windows
-1. Extract this folder.
-2. Open CMD in this folder.
-3. Run:
+## Run locally
+```bash
+npm install
+npm run dev
+```
+Open the Vite URL shown in the terminal (usually http://localhost:5173). The Vite dev server proxies `/api` requests to `http://localhost:3000`, so run the backend in a second terminal:
 
-```cmd
-node server.js
+```bash
+npm start
 ```
 
-4. Open http://localhost:3000
+For a production-style local run, build first and then start the backend:
 
-No `npm install` is required. `package.json` has no dependencies; all server features use Node.js built-in modules. You can also run `npm start`, but `node server.js` is the simplest.
+```bash
+npm install
+npm run build
+npm start
+```
+Open http://localhost:3000. The backend serves the compiled `dist/` frontend automatically.
 
-## Data
-Trades are saved in `btrade-data.json` in this folder. Back up this file regularly. Do not delete it if you want to keep your journal.
+## Deploy to Render
+Create a **Web Service** from the GitHub repository. Use:
+- Runtime: Node
+- Build command: `npm install && npm run build`
+- Start command: `npm start`
+- Node version: 18 or newer
 
-## Features
-- Record pair, LONG/SHORT, realized P&L, lot size, entry/exit prices, notes, and open time.
-- Automatic browser timezone detection.
-- Asia/Tokyo, London, and New York session detection using IANA time zones and DST.
-- P&L, win rate, profit factor, equity curve, pair/session breakdowns.
-- RSS headline aggregation from configured public feeds.
-- JARVIS scenario framework based on loaded headlines and event context.
+Set `NODE_VERSION` to `20` in Render environment variables if you want to pin Node 20.
 
-## Important limitations
-- The economic calendar is illustrative demo data, not live. Do not use it to schedule trades.
-- X/Twitter is not connected. Official API access and credentials would be needed.
-- No live prices, broker connection, order execution, pip valuation, or position sizing.
-- RSS feeds can change, be blocked, or become unavailable.
-- JARVIS rule-based output is a scenario framework, not a guaranteed prediction.
-- This local personal version has no login or multi-user security.
+## GitHub upload
+Extract this ZIP. Upload the **contents** of the `BTrade_v1` folder to the root of your GitHub repository (not the ZIP file itself). Include `src/`, `public/`, `index.html`, `server.js`, `package.json`, `package-lock.json` if generated, `vite.config.ts`, and `tsconfig.json`. Do not upload `node_modules/`, `.env`, or `btrade-data.json`.
 
-## Optional AI
-This no-dependency version intentionally runs without external AI credentials. A later version can add an optional AI connection, but the journal itself does not need one.
+## Data storage warning
+Trades are stored in `btrade-data.json` beside `server.js`. This is suitable for local testing. Render's ordinary filesystem may be ephemeral; use a persistent disk or database before relying on it for long-term records. Back up the JSON file before replacing or redeploying the project.
 
-
-## BTrade v2.0 updates
-- English-only interface, refreshed typography and redesigned BTrade brand mark.
-- JARVIS prioritizes a small set of material headlines and explains why each matters, its potential market effect, impact level, affected currencies and source.
-- Removed the single-pair analysis selector and added a configurable strategy profile.
-- Added a 28-pair FX universe ranked by relative macro research priority.
-- Economic Calendar now displays a rolling seven-day demo window.
-- The calendar is illustrative, not live. Pair scores are not forecasts or trade signals. This version does not connect live FX prices or technical indicators.
-
-
-## Interface refresh (v2.0)
-- Corbel-inspired light interface: soft neutral surfaces, rounded panels, refined spacing and responsive layout.
-- JARVIS remains a dedicated workspace tab and now has an animated particle-bust visual with standing-by, thinking, reviewing and error states. The particle visual is a lightweight Canvas implementation designed to keep this project dependency-free; it is inspired by the supplied Particle Agent reference, not a direct WebGL/React port.
-- The existing Node.js API, trade journal, analytics, market feeds, calendar and JARVIS analysis endpoints are retained.
-- No React/Tailwind installation is needed for this version. Run with `npm start` or `node server.js`; Render can continue using the existing Node service and start command.
+## Important data limitations
+- Economic calendar entries are clearly illustrative placeholders, not a verified live calendar.
+- Market headlines depend on third-party RSS feeds and may be unavailable.
+- JARVIS is a rule-based market-context summarizer, not a predictive trading system. Pair priorities are not trading signals.

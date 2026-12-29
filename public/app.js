@@ -68,7 +68,7 @@ function closeModal(){$("#trade-modal").classList.remove("show")}
 function updateSessionPreview(){const raw=$("#opened-at").value,date=raw?new Date(raw):new Date();$("#session-preview").textContent=sessionAt(date);$("#timezone-preview").textContent=state.timezone}
 async function saveTrade(e){e.preventDefault();const f=new FormData(e.target),opened=new Date(f.get("opened_at"));const payload={pair:f.get("pair").toUpperCase().replace("/",""),position:f.get("position"),pnl:f.get("pnl"),lot_size:f.get("lot_size"),entry_price:f.get("entry_price"),exit_price:f.get("exit_price"),notes:f.get("notes"),opened_at:opened.toISOString(),timezone:state.timezone,session:sessionAt(opened)};
   try{const r=await fetch("/api/trades",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),data=await r.json();if(!r.ok)throw new Error(data.error||"Could not save trade");closeModal();e.target.reset();await loadTrades();toast("Trade saved to your journal.")}catch(err){toast(err.message)}}
-function showView(name){if(name==="jarvis")startParticleAgent();$$(".view").forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#page-name").textContent=name.replace("-"," ").toUpperCase();if(name==="analytics")renderTrades();if(name==="jarvis")renderIntelMini()}
+function showView(name){$$(".view").forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#page-name").textContent=name.replace("-"," ").toUpperCase();if(name==="analytics")renderTrades();if(name==="jarvis")renderIntelMini()}
 
 function renderEvents(){
   const now=Date.now(),end=now+7*86400000;
@@ -94,27 +94,18 @@ function renderJarvisReport(report){
   $("#jarvis-output").innerHTML=`<div class="intel-report"><div class="report-intro">${escapeHtml(report.summary||"Scan complete. Review the prioritized developments below.")}</div><div class="report-section"><h3>TOP MARKET DEVELOPMENTS</h3>${news}</div><div class="report-section"><h3>CURRENCY EXPOSURE MAP</h3>${exposure}</div><div class="report-section"><h3>SCAN METHODOLOGY & LIMITATIONS</h3><p class="report-intro">${escapeHtml(report.limitations||"Based on available RSS headlines and calendar data.")}</p></div></div>`;
 }
 async function runScan(){
-  setAgentState("thinking");
   const btn=$("#run-scan");btn.disabled=true;btn.textContent="SCANNING…";
   $("#jarvis-output").innerHTML='<div class="output-placeholder"><span>✳</span><b>Prioritizing market intelligence…</b><p>Filtering material developments, mapping currency exposure and ranking the FX universe.</p></div>';
   try{
     const payload={strategy:{style:$("#strategy-style").value,session:$("#strategy-session").value,risk:$("#strategy-risk").value},news:state.news,events:state.events};
     const response=await fetch("/api/jarvis/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const data=await response.json();if(!response.ok)throw new Error(data.error||"Analysis failed");
-    renderJarvisReport(data.report);renderOpportunities(data.opportunities);setAgentState("review");
+    renderJarvisReport(data.report);renderOpportunities(data.opportunities);
     $("#last-scan").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     toast("JARVIS scan complete · "+data.mode);
-  }catch(e){$("#jarvis-output").textContent=e.message;setAgentState("error");toast("JARVIS scan failed.")}
+  }catch(e){$("#jarvis-output").textContent=e.message;toast("JARVIS scan failed.")}
   finally{btn.disabled=false;btn.textContent="✳ Scan market with JARVIS"}
 }
-let particleFrame=0, particleRunning=false, particleState="idle", particlePoints=[];
-function setAgentState(next){particleState=next;const label=document.getElementById("agent-state-label");if(label)label.textContent=({idle:"STANDING BY",thinking:"THINKING",review:"REVIEWING INTELLIGENCE",error:"SYSTEM INTERRUPTED"})[next]||next.toUpperCase();}
-function startParticleAgent(){const canvas=document.getElementById("jarvis-particles");if(!canvas||particleRunning)return;particleRunning=true;const ctx=canvas.getContext("2d");if(!ctx)return;
- const makePoints=()=>{particlePoints=[];const w=canvas.clientWidth||420,h=canvas.clientHeight||360;const count=Math.min(1900,Math.max(900,Math.floor(w*h/95)));for(let i=0;i<count;i++){let y=Math.random()*1.82-.92;let rx,rz;if(y>.03){const t=(y-.03)/.88;rx=.24*Math.sqrt(Math.max(0,1-t*t))*(1+.13*t);rz=.25*Math.sqrt(Math.max(0,1-t*t));}else{const spread=Math.max(.08,Math.min(.66,.12+(-y)*.82));rx=spread;rz=.13+(-y)*.1;}const a=Math.random()*Math.PI*2;const edge=Math.sqrt(Math.random());particlePoints.push({x:Math.cos(a)*rx*edge,y,z:Math.sin(a)*rz*edge,phase:Math.random()*Math.PI*2,size:.55+Math.random()*1.15});}};
- const resize=()=>{const dpr=Math.min(2,window.devicePixelRatio||1),w=canvas.clientWidth||420,h=canvas.clientHeight||360;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);makePoints();};resize();
- const draw=(time)=>{const w=canvas.clientWidth||420,h=canvas.clientHeight||360;ctx.clearRect(0,0,w,h);const cx=w*.5,cy=h*.49,scale=Math.min(w*.78,h*.40);const t=time*.00045;const thinking=particleState==="thinking"?1:0.25;for(const p of particlePoints){const shimmer=.5+.5*Math.sin(t*2+p.phase);const drift=Math.sin(t+p.phase)*(.8+thinking*2);const x=cx+p.x*scale+drift;const y=cy-p.y*scale+Math.cos(t*.8+p.phase)*1.2;const front=.42+.58*Math.max(0,Math.sin(p.phase+t));ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fillStyle=`rgba(${particleState==="error"?"205,112,112":"89,145,157"},${.22+shimmer*.55*front})`;ctx.fill();}
- // subtle orbital halo
- ctx.beginPath();ctx.ellipse(cx,cy+scale*.02,scale*.47,scale*.56,-.08,0,Math.PI*2);ctx.strokeStyle=`rgba(111,163,170,${.055+thinking*.035})`;ctx.lineWidth=1;ctx.stroke();particleFrame=requestAnimationFrame(draw);};particleFrame=requestAnimationFrame(draw);window.addEventListener("resize",resize,{passive:true});}
 function tick(){const now=new Date();$("#clock").textContent=now.toLocaleTimeString([], {hour12:false});sessionRender()}
 $$(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));$$("[data-goto]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.goto)));
 $("#quick-add").addEventListener("click",openModal);$("#journal-add").addEventListener("click",openModal);$("#close-modal").addEventListener("click",closeModal);$("#trade-modal").addEventListener("click",e=>{if(e.target.id==="trade-modal")closeModal()});
