@@ -1,15 +1,14 @@
-import PlasmaWeb from "./PlasmaWeb";
-
+import EtchedAccretion from "./EtchedAccretion";
 export default function CosmicIntro({onEnter}:{onEnter:()=>void}){
  return <main className="cosmic-intro">
-  <PlasmaWeb/>
-  <div className="cosmic-vignette"/>
-  <section className="cosmic-content">
-   <div className="cosmic-kicker">A NEW PERSPECTIVE ON THE MARKETS</div>
-   <h1>Beyond<br/><span>the noise.</span></h1>
-   <p className="cosmic-quote">“In the vastness of uncertainty, find your own direction.”</p>
-   <button onClick={onEnter}>ENTER THE EXPERIENCE <span>↗</span></button>
-   <div className="cosmic-brand"><span className="cosmic-brand-mark">B</span><span>BTRADE</span></div>
+  <EtchedAccretion className="intro-accretion" intensity={1.2} interactive/>
+  <div className="etched-intro-shade"/>
+  <section className="etched-intro-content">
+   <div className="etched-intro-kicker">BTRADE · MARKET INTELLIGENCE</div>
+   <h1>Read between<br/><em>the signals.</em></h1>
+   <p>“The clearest perspective begins beyond the noise.”</p>
+   <button onClick={onEnter}>ENTER WORKSPACE <span>↗</span></button>
+   <div className="etched-intro-brand"><i>B</i><span>BTRADE</span></div>
   </section>
  </main>;
 }
