@@ -269,7 +269,7 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 
 /* BTrade — new liquid-orbit intro, independent from the previous accretion intro */
 .liquid-intro{position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 47%,#101d2a 0%,#070d17 37%,#03060c 78%);color:#edf5f6;cursor:crosshair}
-.liquid-intro-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.liquid-intro-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
 .liquid-intro:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(1,4,10,.32),transparent 28%,transparent 68%,rgba(1,4,10,.55)),radial-gradient(ellipse at center,transparent 30%,rgba(0,2,7,.48) 100%);z-index:0}
 .liquid-intro-grain{position:absolute;inset:-50%;z-index:0;pointer-events:none;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
 .liquid-intro-wordmark-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:min(92vw,1100px);transform:translateY(2vh)}
