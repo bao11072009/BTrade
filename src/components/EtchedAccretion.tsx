@@ -1,0 +1,25 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import { Renderer, Program, Mesh, Triangle } from "ogl";
+const vertex = "attribute vec2 position;\nattribute vec2 uv;\nvarying vec2 vUv;\nvoid main(){vUv=uv;gl_Position=vec4(position,0.0,1.0);}";
+const fragment = "precision highp float;\nuniform float uTime;\nuniform vec3 uResolution;\nuniform vec2 uMouse;\nuniform float uDown;\nuniform float uIntensity;\nvarying vec2 vUv;\nfloat hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}\nfloat noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}\nfloat fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+13.7;a*=.5;}return v;}\nmat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}\nvoid main(){vec2 uv=(vUv-.5)*vec2(uResolution.x/uResolution.y,1.);vec2 mouse=(uMouse-.5)*vec2(uResolution.x/uResolution.y,1.);float t=uTime*.12;uv-=mouse*.035;vec2 p=uv*rot(-.12*sin(t));float r=length(p),a=atan(p.y,p.x);float warp=fbm(vec2(a*2.4,r*8.-t*1.7));float discR=.285+.018*sin(a*5.+t)+.012*(warp-.5);float band=exp(-pow((r-discR)/.085,2.));float inner=exp(-pow((r-.205)/.035,2.));float outer=exp(-pow((r-.39)/.045,2.));float spiral=sin(a*34.+r*155.-t*8.+warp*5.);float etched=pow(.5+.5*spiral,18.);float contour=pow(.5+.5*sin((fbm(p*28.+t*.3)-.5)*38.),10.);float fine=pow(.5+.5*sin(a*112.+r*420.+warp*9.),22.);float disc=band*(.12+.58*etched+.22*contour)+inner*.24+outer*.16+fine*band*.32;float jet=exp(-abs(p.x)*28.)*exp(-max(abs(p.y)-.17,0.)*5.)*smoothstep(.12,.2,abs(p.y));float jetLines=pow(.5+.5*sin(p.y*170.+fbm(p*35.)*9.-t*12.),12.)*jet;float neb=fbm(p*8.+vec2(t,-t*.4));float nebula=smoothstep(.56,.82,neb)*exp(-r*2.2);vec2 sg=floor(vUv*vec2(170.,100.));float sh=hash(sg);vec2 sp=fract(vUv*vec2(170.,100.))-.5;float stars=sh>.992?exp(-dot(sp,sp)*900.)*(.35+.65*sin(uTime*1.8+sh*30.)*.5+.3):0.;float flare=(.35+uDown*1.5)*exp(-pow((r-discR)/.15,2.))*(.5+.5*sin(a*3.-t*7.));vec3 silver=vec3(.63,.76,.83),white=vec3(.9,.94,.96),red=vec3(.72,.16,.22),deep=vec3(.19,.055,.09);vec3 col=vec3(0.);col+=mix(deep,red,clamp(etched*.8+flare*.45,0.,1.))*band*.34;col+=silver*(disc*.42+contour*band*.13);col+=white*(fine*band*.42+jetLines*.5);col+=red*(inner*.16+nebula*.14);col+=vec3(.55,.67,.76)*jet*.12;col+=vec3(.55,.7,.82)*stars;col*=uIntensity;float alpha=clamp((band*.48+inner*.22+outer*.14+jet*.2+nebula*.12+stars*.7)*uIntensity,0.,.9);gl_FragColor=vec4(col,alpha);}";
+type Props={className?:string;intensity?:number;interactive?:boolean;children?:ReactNode};
+export default function EtchedAccretion({className="",intensity=1,interactive=false,children}:Props){
+ const host=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  const el=host.current;if(!el)return;
+  let renderer:Renderer;
+  try{renderer=new Renderer({alpha:true,antialias:true,premultipliedAlpha:false,dpr:Math.min(window.devicePixelRatio||1,1.7)});}catch(e){console.error("WebGL unavailable",e);return;}
+  const gl=renderer.gl;gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
+  const program=new Program(gl,{vertex,fragment,transparent:true,uniforms:{uTime:{value:0},uResolution:{value:new Float32Array([1,1,1])},uMouse:{value:new Float32Array([.5,.5])},uDown:{value:0},uIntensity:{value:intensity}}});
+  const mesh=new Mesh(gl,{geometry:new Triangle(gl),program});let raf=0;
+  const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h);program.uniforms.uResolution.value=new Float32Array([gl.canvas.width,gl.canvas.height,gl.canvas.width/gl.canvas.height]);};
+  const move=(e:PointerEvent)=>{const b=el.getBoundingClientRect();program.uniforms.uMouse.value[0]=(e.clientX-b.left)/b.width;program.uniforms.uMouse.value[1]=1-(e.clientY-b.top)/b.height;};
+  const press=()=>{program.uniforms.uDown.value=1;};const release=()=>{program.uniforms.uDown.value=0;};
+  const tick=(ms:number)=>{program.uniforms.uTime.value=ms*.001;renderer.render({scene:mesh});raf=requestAnimationFrame(tick);};
+  el.appendChild(gl.canvas);resize();const observer=new ResizeObserver(resize);observer.observe(el);
+  if(interactive){el.addEventListener("pointermove",move);el.addEventListener("pointerdown",press);window.addEventListener("pointerup",release);}
+  raf=requestAnimationFrame(tick);
+  return()=>{cancelAnimationFrame(raf);observer.disconnect();if(interactive){el.removeEventListener("pointermove",move);el.removeEventListener("pointerdown",press);window.removeEventListener("pointerup",release);}if(gl.canvas.parentElement===el)el.removeChild(gl.canvas);gl.getExtension("WEBGL_lose_context")?.loseContext();};
+ },[intensity,interactive]);
+ return <div ref={host} className={"etched-accretion "+className}>{children}</div>;
+}
