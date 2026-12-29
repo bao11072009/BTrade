@@ -55,7 +55,7 @@ void main(){
 
  // Black-hole sphere and its bright gravitational photon rim.
  float sphereR=length(p-vec2(0.,.002));
- float sphere=smoothstep(.083,.078,sphereR);
+ float sphere=1.0-smoothstep(.078,.083,sphereR);
  float photon=exp(-pow((sphereR-.086)/.008,2.));
  float lens=exp(-pow((sphereR-.105)/.025,2.));
  float corona=exp(-pow((sphereR-.125)/.045,2.));
