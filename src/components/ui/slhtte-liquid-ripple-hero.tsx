@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 type Ripple = { x: number; y: number; born: number; angle: number };
 
 const photos = [
-  "https://commons.wikimedia.org/wiki/Special:FilePath/Warren_Buffett_in_2010_(cropped).jpg?width=1200",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Warren_Buffett_KU_Visit.jpg/1280px-Warren_Buffett_KU_Visit.jpg",
   "https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin_Franklin.png?width=1200",
-  "https://images.unsplash.com/photo-1591696205602-2f950c417cb9?auto=format&fit=crop&fm=jpg&q=85&w=1400",
+  "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&fm=jpg&q=90&w=1600",
 ];
 
 const FIELD_VS = `#version 300 es
@@ -64,7 +64,9 @@ float inside(vec2 p,vec4 r){
 }
 vec3 photo(sampler2D tex,vec4 r,vec2 p){
   vec2 q=clamp((p-r.xy)/r.zw,0.0,1.0);
-  return texture(tex,q).rgb;
+  vec3 rgb=texture(tex,q).rgb;
+  float luminance=dot(rgb,vec3(0.2126,0.7152,0.0722));
+  return vec3(luminance);
 }
 void main(){
   vec2 screen=vec2(uv.x*resolution.x,(1.0-uv.y)*resolution.y);
