@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Ripple = { x: number; y: number; born: number; angle: number };
 
 const photos = [
-  "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1050&q=85",
-  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1050&q=85",
-  "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1050&q=85",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Warren_Buffett_in_2010_(cropped).jpg?width=1200",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin_Franklin.png?width=1200",
+  "https://images.unsplash.com/photo-1591696205602-2f950c417cb9?auto=format&fit=crop&fm=jpg&q=85&w=1400",
 ];
 
 const FIELD_VS = `#version 300 es
@@ -99,6 +99,15 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
   const root=useRef<HTMLElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const imageRefs=[useRef<HTMLImageElement>(null),useRef<HTMLImageElement>(null),useRef<HTMLImageElement>(null)];
+  const [exiting,setExiting]=useState(false);
+  const exitTimer=useRef<number|null>(null);
+  const enterOnce=useRef(false);
+  const handleEnter=()=>{
+    if(enterOnce.current)return;
+    enterOnce.current=true;
+    setExiting(true);
+    exitTimer.current=window.setTimeout(onEnter,720);
+  };
 
   useEffect(()=>{
     const el=root.current, cv=canvas.current;
@@ -107,7 +116,7 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
     const images=imgs as HTMLImageElement[];
     const gl=cv.getContext("webgl2",{alpha:false,antialias:false,premultipliedAlpha:false});
     if(!gl) return;
-    let disposed=false, raf=0, sweepStart=0, sweep=false, lastDrop=0;
+    let disposed=false, raf=0, sweepStart=0, sweep=false, lastDrop=0, ready=false;
     let width=1,height=1,dpr=1,fieldW=1,fieldH=1;
     const ripples:Ripple[]=[];
     const MAX=160, life=2.6;
@@ -128,24 +137,25 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
     const fieldTex=gl.createTexture(), fbo=gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D,fieldTex); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fieldTex,0);
-    const textures=images.map(img=>{const t=gl!.createTexture();gl!.bindTexture(gl!.TEXTURE_2D,t);gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL,0);gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,gl!.RGBA,gl!.UNSIGNED_BYTE,img);gl!.generateMipmap(gl!.TEXTURE_2D);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MIN_FILTER,gl!.LINEAR_MIPMAP_LINEAR);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MAG_FILTER,gl!.LINEAR);return t;});
+    const textures=images.map(()=>{const t=gl!.createTexture();gl!.bindTexture(gl!.TEXTURE_2D,t);gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,1,1,0,gl!.RGBA,gl!.UNSIGNED_BYTE,new Uint8Array([12,14,18,255]));gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MIN_FILTER,gl!.LINEAR_MIPMAP_LINEAR);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MAG_FILTER,gl!.LINEAR);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_S,gl!.CLAMP_TO_EDGE);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_T,gl!.CLAMP_TO_EDGE);return t;});
     const uniform=(p:WebGLProgram,n:string)=>gl!.getUniformLocation(p,n);
     const fu=uniform(fieldProgram,"resolution");
     const su={resolution:uniform(sceneProgram,"resolution"),field:uniform(sceneProgram,"field"),images:[0,1,2].map(i=>uniform(sceneProgram,"image"+i)),rects:[0,1,2].map(i=>uniform(sceneProgram,"rect"+i))};
     const instanceData=new Float32Array(MAX*5);
     const resize=()=>{
-      const r=el.getBoundingClientRect(); width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,2);
+      const r=el.getBoundingClientRect(); width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,1.75);
       cv.width=Math.round(width*dpr);cv.height=Math.round(height*dpr);gl!.viewport(0,0,cv.width,cv.height);
       fieldW=Math.max(1,Math.round(width*.5));fieldH=Math.max(1,Math.round(height*.5));
       gl!.bindTexture(gl!.TEXTURE_2D,fieldTex);gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA8,fieldW,fieldH,0,gl!.RGBA,gl!.UNSIGNED_BYTE,null);
       gl!.bindFramebuffer(gl!.FRAMEBUFFER,fbo);gl!.framebufferTexture2D(gl!.FRAMEBUFFER,gl!.COLOR_ATTACHMENT0,gl!.TEXTURE_2D,fieldTex,0);gl!.bindFramebuffer(gl!.FRAMEBUFFER,null);
     };
     const add=(x:number,y:number,now:number)=>{if(ripples.length>=MAX)ripples.shift();ripples.push({x,y,born:now,angle});angle+=2.4;};
-    const pointer=(e:PointerEvent)=>{if(e.pointerType==="touch")return;const r=el.getBoundingClientRect();const now=performance.now();if(now-lastDrop<15)return;lastDrop=now;add(e.clientX-r.left,e.clientY-r.top,now);wake();};
-    const touch=(e:TouchEvent)=>{const r=el.getBoundingClientRect(),now=performance.now();for(const t of Array.from(e.changedTouches)){if(now-lastDrop<15)continue;lastDrop=now;add(t.clientX-r.left,t.clientY-r.top,now);}wake();};
+    const pointer=(e:PointerEvent)=>{if(e.pointerType==="touch"||!ready)return;const r=el.getBoundingClientRect();const now=performance.now();if(now-lastDrop<24)return;lastDrop=now;add(e.clientX-r.left,e.clientY-r.top,now);wake();};
+    const touch=(e:TouchEvent)=>{if(!ready)return;const r=el.getBoundingClientRect(),now=performance.now();for(const t of Array.from(e.changedTouches)){if(now-lastDrop<24)continue;lastDrop=now;add(t.clientX-r.left,t.clientY-r.top,now);}wake();};
     const onContextLost=(e:Event)=>{e.preventDefault();cancelAnimationFrame(raf);};
     const draw=(now:number)=>{
-      if(disposed)return;
+      raf=0;
+      if(disposed||!ready)return;
       if(sweep){const p=Math.min(1,(now-sweepStart)/1300);if(now-lastDrop>15){add(width*(.12+p*.76),height*(.5+Math.sin(p*Math.PI*2)*.12),now);lastDrop=now;}if(p>=1)sweep=false;}
       let count=0;
       for(let i=ripples.length-1;i>=0;i--){const rp=ripples[i],t=(now-rp.born)/1000;if(t>=life){ripples.splice(i,1);continue;}const fade=t>2?1-Math.pow((t-2)/.6,2):1;const b=count*5;instanceData[b]=rp.x;instanceData[b+1]=rp.y;instanceData[b+2]=(600-410*Math.exp(-t/.9))*.5;instanceData[b+3]=.5*Math.exp(-t/.33)*Math.max(0,fade);instanceData[b+4]=rp.angle+.5*t;count++;}
@@ -163,21 +173,32 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
     const observer=new ResizeObserver(()=>{resize();schedule();});observer.observe(el);
     window.addEventListener("pointermove",pointer);window.addEventListener("touchstart",touch,{passive:true});window.addEventListener("touchmove",touch,{passive:true});cv.addEventListener("webglcontextlost",onContextLost);
     resize();
-    Promise.all(images.map(img=>img.decode().catch(()=>undefined))).then(()=>{if(!disposed){enterSweep();el.classList.add("slhtte-ready");}});
-    const timer=window.setTimeout(()=>el.classList.add("slhtte-ready"),2200);
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(!motion){enterSweep();} else {el.classList.add("slhtte-ready");}
-    return ()=>{disposed=true;clearTimeout(timer);cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener("pointermove",pointer);window.removeEventListener("touchstart",touch);window.removeEventListener("touchmove",touch);cv.removeEventListener("webglcontextlost",onContextLost);textures.forEach(t=>t&&gl!.deleteTexture(t));gl!.deleteTexture(fieldTex);gl!.deleteFramebuffer(fbo);gl!.deleteBuffer(quadBuffer);gl!.deleteBuffer(instances);gl!.deleteVertexArray(fieldVao);gl!.deleteVertexArray(sceneVao);gl!.deleteProgram(fieldProgram);gl!.deleteProgram(sceneProgram);};
+    Promise.all(images.map(async(img,i)=>{
+      try{await img.decode();}catch{}
+      if(disposed||!img.naturalWidth)return;
+      gl!.bindTexture(gl!.TEXTURE_2D,textures[i]);
+      gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL,0);
+      gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,gl!.RGBA,gl!.UNSIGNED_BYTE,img);
+      gl!.generateMipmap(gl!.TEXTURE_2D);
+    })).then(()=>{
+      if(disposed)return;
+      ready=true;
+      el.classList.add("slhtte-ready");
+      if(!motion)enterSweep();
+      else schedule();
+    });
+    return ()=>{disposed=true;if(exitTimer.current!==null)window.clearTimeout(exitTimer.current);cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener("pointermove",pointer);window.removeEventListener("touchstart",touch);window.removeEventListener("touchmove",touch);cv.removeEventListener("webglcontextlost",onContextLost);textures.forEach(t=>t&&gl!.deleteTexture(t));gl!.deleteTexture(fieldTex);gl!.deleteFramebuffer(fbo);gl!.deleteBuffer(quadBuffer);gl!.deleteBuffer(instances);gl!.deleteVertexArray(fieldVao);gl!.deleteVertexArray(sceneVao);gl!.deleteProgram(fieldProgram);gl!.deleteProgram(sceneProgram);};
   },[]);
 
-  return <main ref={root} className="slhtte-hero" aria-label="BTrade introduction">
+  return <main ref={root} className={"slhtte-hero"+(exiting?" slhtte-exiting":"")} aria-label="BTrade introduction">
     <div className="slhtte-photos">
-      {photos.map((src,i)=><img key={src} ref={imageRefs[i]} className={`slhtte-photo slhtte-photo-${i}`} src={src} alt={["Abstract ocean texture","Minimal landscape texture","Soft atmospheric landscape"][i]} crossOrigin="anonymous" />)}
+      {photos.map((src,i)=><img key={src} ref={imageRefs[i]} className={`slhtte-photo slhtte-photo-${i}`} src={src} alt={["Warren Buffett portrait","Benjamin Franklin portrait","Stock market chart"][i]} crossOrigin="anonymous" decoding="async" loading="eager" />)}
     </div>
     <canvas ref={canvas} className="slhtte-canvas" aria-hidden="true"/>
     <svg className="slhtte-guides" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true"><circle cx="720" cy="450" r="507"/><circle cx="720" cy="450" r="680"/><path d="M720 -200V1100M-100 450H1540M0 0L1440 900M1440 0L0 900"/></svg>
     <div className="slhtte-wordmark" aria-label="BTRADE"><span>B</span><i>T</i><span>R</span><i>A</i><span>D</span><i>E</i></div>
     <p className="slhtte-quote">CLARITY BEGINS WHERE UNCERTAINTY ENDS.</p>
-    <button className="slhtte-enter" onClick={onEnter}>ENTER WORKSPACE <span>↗</span></button>
+    <button className="slhtte-enter" onClick={handleEnter} disabled={exiting}>ENTER WORKSPACE <span>↗</span></button>
   </main>;
 }
