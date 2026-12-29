@@ -166,7 +166,7 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 .app-shell{position:relative;isolation:isolate;background:#05080e}
 .app-shell:has(.home-accretion-bg){background:#05080e}
 .home-accretion-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#111018 0%,#05080e 70%)}
-.home-accretion-bg .etched-accretion{position:absolute;inset:0;width:100%;height:100%;opacity:.78}
+.home-accretion-bg .plasma-web-background{position:absolute;inset:0;width:100%;height:100%;opacity:.82;pointer-events:none}
 .home-accretion-bg canvas{display:block;width:100%;height:100%}
 .home-accretion-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,7,13,.65),rgba(3,7,13,.26) 48%,rgba(3,7,13,.62)),linear-gradient(0deg,rgba(3,7,13,.66),transparent 45%,rgba(3,7,13,.4));}
 .app-shell:has(.home-accretion-bg) .sidebar{position:relative;z-index:2;background:rgba(5,10,17,.76);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-right-color:rgba(180,202,218,.14)}
@@ -200,4 +200,4 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 @media(max-width:600px){.etched-intro-kicker{font-size:8px;letter-spacing:3px}.etched-intro-content h1{letter-spacing:-2px}.etched-intro-content p{max-width:300px}.etched-intro-brand{margin-top:60px}}
 @media(prefers-reduced-motion:reduce){.etched-intro-content{animation:none}}
 
-.home-accretion-bg .etched-accretion{pointer-events:none}
+.home-accretion-bg .plasma-web-background{pointer-events:none}
