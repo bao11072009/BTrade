@@ -333,3 +333,17 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
  .pnl-month-grid.single .pnl-day{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){.slhtte-exiting{animation:none;opacity:0}}
+
+
+/* Silver-toned Slhtte intro: brighter canvas and readable monochrome imagery */
+.slhtte-hero{background:#e1e4e7!important;color:#202428!important}
+.slhtte-photos{background:linear-gradient(135deg,#eef0f2 0%,#d9dde1 52%,#e9ebed 100%)}
+.slhtte-photo{filter:grayscale(1) contrast(1.08) brightness(.94)!important;opacity:.98!important}
+.slhtte-ready .slhtte-photo{filter:grayscale(1) contrast(1.1) brightness(.98)!important;opacity:1!important}
+.slhtte-guides{stroke:rgba(57,66,74,.19)!important}
+.slhtte-wordmark{color:#252a2f!important;text-shadow:0 2px 28px rgba(255,255,255,.38)!important}
+.slhtte-quote{color:rgba(42,49,55,.78)!important;text-shadow:none!important}
+.slhtte-enter{color:rgba(42,49,55,.7)!important}
+.slhtte-enter:hover{color:#111820!important}
+.slhtte-enter span{color:#687783!important}
+.slhtte-photo-0,.slhtte-photo-1,.slhtte-photo-2{object-fit:cover}
