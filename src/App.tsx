@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { ParticleAgent, type ParticleAgentState } from './components/ParticleAgent';
 import CosmicIntro from './components/CosmicIntro';
-import EtchedAccretion from './components/EtchedAccretion';
+import PlasmaWeb from './components/PlasmaWeb';
 
 type Trade = {
   id: number; pair: string; position: 'LONG'|'SHORT'; pnl: number; entry_price?: number|null;
@@ -137,7 +137,7 @@ export default function App(){
   const go=(id:Page)=>{setPage(id);if(id==='jarvis')setJarvisState('idle')};
   const title=page==='overview'?'Overview':page==='journal'?'Trade journal':page==='analytics'?'Analytics':page==='calendar'?'Economic calendar':page==='pnlcalendar'?'PnL Calendar':page==='news'?'Market news':page==='watch'?'High-impact watch':'JARVIS';
   return <div className="app-shell theme-dark">
-    {page==='overview'&&<div className="home-accretion-bg"><EtchedAccretion intensity={0.72}/><div className="home-accretion-shade"/></div>}
+    {page==='overview'&&<div className="home-accretion-bg"><PlasmaWeb/><div className="home-accretion-shade"/></div>}
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><span>B</span></div><div><b>BTrade</b><small>MARKET WORKSPACE</small></div></div>
       <div className="side-scroll">
