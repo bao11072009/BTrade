@@ -1,4 +1,4 @@
-# BTrade v1.1 — Node.js only
+# BTrade v2.0 — Corbel-inspired interface + JARVIS particle agent
 
 ## Requirements
 - Node.js 18 or newer (Node.js 22 LTS is recommended)
@@ -47,3 +47,10 @@ This no-dependency version intentionally runs without external AI credentials. A
 - Added a 28-pair FX universe ranked by relative macro research priority.
 - Economic Calendar now displays a rolling seven-day demo window.
 - The calendar is illustrative, not live. Pair scores are not forecasts or trade signals. This version does not connect live FX prices or technical indicators.
+
+
+## Interface refresh (v2.0)
+- Corbel-inspired light interface: soft neutral surfaces, rounded panels, refined spacing and responsive layout.
+- JARVIS remains a dedicated workspace tab and now has an animated particle-bust visual with standing-by, thinking, reviewing and error states. The particle visual is a lightweight Canvas implementation designed to keep this project dependency-free; it is inspired by the supplied Particle Agent reference, not a direct WebGL/React port.
+- The existing Node.js API, trade journal, analytics, market feeds, calendar and JARVIS analysis endpoints are retained.
+- No React/Tailwind installation is needed for this version. Run with `npm start` or `node server.js`; Render can continue using the existing Node service and start command.
