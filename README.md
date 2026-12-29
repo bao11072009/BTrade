@@ -45,3 +45,12 @@ Trades are stored in `btrade-data.json` beside `server.js`. This is suitable for
 - Economic calendar entries are clearly illustrative placeholders, not a verified live calendar.
 - Market headlines depend on third-party RSS feeds and may be unavailable.
 - JARVIS is a rule-based market-context summarizer, not a predictive trading system. Pair priorities are not trading signals.
+
+
+## Persistent trade storage on Render
+
+BTrade supports a Render Persistent Disk. Attach a disk to the existing web service with mount path `/var/data`, then add the environment variable:
+
+- `BTRADE_DATA_DIR=/var/data`
+
+The server writes `btrade-data.json` to that directory. Without a Persistent Disk, Render's filesystem is ephemeral and server-side JSON records can be lost when the service is redeployed or restarted. The browser also keeps a local backup and can restore it when the server trade store is empty, but that backup is limited to the same browser and device. For cross-device account-level persistence, connect a managed database and authentication.
