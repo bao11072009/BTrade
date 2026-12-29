@@ -266,57 +266,25 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 }
 
 
-/* BTrade intro — minimal liquid-cosmos wordmark */
-.cosmic-intro.slhtte-inspired-intro{
-  position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;
-  display:grid;place-items:center;background:#030407;color:#f3f4f5;
-  cursor:crosshair;
-}
-.cosmic-intro .intro-accretion{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.cosmic-intro .intro-accretion canvas{display:block;width:100%;height:100%}
-.cosmic-intro .intro-atmosphere{
-  position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(ellipse at 50% 48%,rgba(26,34,49,.10),transparent 38%),
-    linear-gradient(180deg,rgba(2,3,7,.10),rgba(2,3,7,.02) 45%,rgba(2,3,7,.50)),
-    radial-gradient(ellipse at center,transparent 30%,rgba(1,2,5,.38) 100%);
-}
-.intro-wordmark-wrap{
-  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;text-align:center;transform:translateY(1.5vh);
-  width:min(92vw,1100px);pointer-events:none;
-}
-.intro-wordmark{
-  display:flex;align-items:baseline;justify-content:center;gap:clamp(1px,.35vw,6px);
-  border:0;padding:0 0 5px;background:transparent;color:#f3f2ee;
-  cursor:pointer;pointer-events:auto;line-height:.9;
-  font-size:clamp(66px,12.6vw,172px);letter-spacing:-.075em;
-  text-shadow:0 2px 34px rgba(224,232,244,.13);
-  transition:transform .65s cubic-bezier(.2,.75,.2,1),filter .5s ease;
-}
-.intro-wordmark:hover{transform:scale(1.025);filter:brightness(1.2)}
-.intro-wordmark:focus-visible{outline:1px solid rgba(235,240,248,.7);outline-offset:15px;border-radius:3px}
-.intro-wordmark .wm-serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-.09em}
-.intro-wordmark .wm-sans{font-family:'Manrope',sans-serif;font-weight:300;letter-spacing:-.105em}
-.intro-wordmark .wm-italic{font-style:italic}
-.intro-quote{
-  margin:clamp(19px,3.1vh,34px) 0 0;
-  color:rgba(224,231,239,.76);font:300 clamp(10px,1.05vw,13px)/1.5 'DM Sans',sans-serif;
-  letter-spacing:.19em;text-transform:uppercase;
-  text-shadow:0 1px 15px rgba(0,0,0,.65);
-}
-.intro-enter-hint{
-  position:absolute;z-index:2;bottom:clamp(24px,4.5vh,48px);left:50%;
-  transform:translateX(-50%);display:flex;align-items:center;gap:10px;
-  color:rgba(218,227,237,.44);font:400 8px 'DM Sans',sans-serif;letter-spacing:.22em;
-  pointer-events:none;white-space:nowrap;
-}
-.intro-enter-hint span{width:4px;height:4px;border-radius:50%;background:#b8c9d9;box-shadow:0 0 12px #b8c9d9}
-@media(max-width:600px){
- .intro-wordmark{font-size:clamp(54px,15vw,92px);letter-spacing:-.08em}
- .intro-quote{font-size:9px;letter-spacing:.12em;margin-top:22px}
- .intro-enter-hint{bottom:24px}
-}
-@media(prefers-reduced-motion:reduce){
- .intro-wordmark{transition:none}
-}
+
+/* BTrade — new liquid-orbit intro, independent from the previous accretion intro */
+.liquid-intro{position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 47%,#101d2a 0%,#070d17 37%,#03060c 78%);color:#edf5f6;cursor:crosshair}
+.liquid-intro-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.liquid-intro:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(1,4,10,.32),transparent 28%,transparent 68%,rgba(1,4,10,.55)),radial-gradient(ellipse at center,transparent 30%,rgba(0,2,7,.48) 100%);z-index:0}
+.liquid-intro-grain{position:absolute;inset:-50%;z-index:0;pointer-events:none;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+.liquid-intro-wordmark-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:min(92vw,1100px);transform:translateY(2vh)}
+.liquid-intro-wordmark{display:flex;align-items:baseline;justify-content:center;gap:clamp(1px,.35vw,6px);border:0;padding:0 0 7px;background:transparent;color:#f0f3f1;cursor:pointer;line-height:.88;font-size:clamp(68px,12.5vw,174px);letter-spacing:-.075em;text-shadow:0 2px 38px rgba(165,219,229,.16);transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .5s ease}
+.liquid-intro-wordmark:hover{transform:scale(1.025);filter:brightness(1.16)}
+.liquid-intro-wordmark:focus-visible{outline:1px solid rgba(210,239,242,.7);outline-offset:16px;border-radius:3px}
+.liquid-intro-wordmark .liquid-serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-.09em}
+.liquid-intro-wordmark .liquid-sans{font-family:'Manrope',sans-serif;font-weight:300;letter-spacing:-.105em}
+.liquid-intro-wordmark .liquid-italic{font-style:italic}
+.liquid-intro-quote{margin:clamp(20px,3vh,35px) 0 0;color:rgba(213,229,234,.76);font:300 clamp(10px,1.05vw,13px)/1.5 'DM Sans',sans-serif;letter-spacing:.19em;text-transform:uppercase;text-shadow:0 1px 15px rgba(0,0,0,.7)}
+.liquid-intro-enter{position:absolute;z-index:3;bottom:clamp(25px,5vh,50px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;border:0;background:transparent;color:rgba(211,229,234,.55);font:500 8px 'DM Sans',sans-serif;letter-spacing:.24em;white-space:nowrap;cursor:pointer;transition:color .25s}
+.liquid-intro-enter:hover{color:#e6f5f6}
+.liquid-intro-enter-line{display:block;width:30px;height:1px;background:linear-gradient(90deg,transparent,rgba(155,213,222,.65))}
+.liquid-intro-enter-line:last-child{transform:rotate(180deg)}
+.liquid-intro-index{position:absolute;z-index:2;left:clamp(22px,4vw,56px);top:clamp(22px,4vh,42px);display:flex;align-items:center;gap:10px;color:rgba(194,215,222,.43);font:500 8px 'DM Sans',sans-serif;letter-spacing:.2em}
+.liquid-intro-index i{width:3px;height:3px;border-radius:50%;background:#91cbd4;box-shadow:0 0 10px #91cbd4}
+@media(max-width:600px){.liquid-intro-wordmark{font-size:clamp(56px,15vw,94px);letter-spacing:-.08em}.liquid-intro-quote{font-size:9px;letter-spacing:.12em;margin-top:22px}.liquid-intro-enter{bottom:28px}.liquid-intro-index{font-size:7px;top:22px;left:20px}}
+@media(prefers-reduced-motion:reduce){.liquid-intro-wordmark{transition:none}}
