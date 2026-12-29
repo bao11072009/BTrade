@@ -347,3 +347,21 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 .slhtte-enter:hover{color:#111820!important}
 .slhtte-enter span{color:#687783!important}
 .slhtte-photo-0,.slhtte-photo-1,.slhtte-photo-2{object-fit:cover}
+
+
+/* Brighter silver canvas with restrained dry-brush graphite accents */
+.slhtte-hero{
+  background:linear-gradient(135deg,#f5f6f7 0%,#eceff1 48%,#f3f4f5 100%)!important;
+}
+.slhtte-hero:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  opacity:.48;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cg fill='%2317191b'%3E%3Cpath opacity='.19' d='M34 150C145 112 260 94 405 77c67-8 128-8 185-2-102 24-189 35-284 57-96 22-185 43-269 66-18 5-28-30-3-48Z'/%3E%3Cpath opacity='.11' d='M78 205c126-48 242-77 371-91-100 35-203 70-316 112-32 12-53-8-55-21Z'/%3E%3Cpath opacity='.16' d='M1120 865c122-58 244-102 386-132 38-8 66 11 37 30-116 36-237 79-365 132-37 15-76-10-58-30Z'/%3E%3Cpath opacity='.12' d='M1190 920c116-56 233-94 354-112-103 47-202 87-307 133-31 14-61-5-47-21Z'/%3E%3Cpath opacity='.13' d='M1450 270c32 104 48 207 48 313-22-91-48-185-76-278-9-29 17-62 28-35Z'/%3E%3Cpath opacity='.10' d='M1402 316c27 76 42 149 49 230-28-71-54-139-75-207-8-25 16-47 26-23Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+}
