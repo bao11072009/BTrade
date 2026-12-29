@@ -270,10 +270,9 @@ function PnLCalendar({trades,year,setYear,mode,setMode}:any){
           <button className={mode==='year'?'selected':''} onClick={()=>setMode('year')}><CalendarDays size={15}/> Year</button>
         </div>
         <div className="year-controls">
-          {mode==='month'&&<button className="btn-secondary" aria-label="Previous month" onClick={()=>changeMonth(-1)}>‹</button>}
+          <button className="btn-secondary" aria-label={mode==='month'?'Previous month':'Previous year'} onClick={()=>mode==='month'?changeMonth(-1):setYear(year-1)}>‹</button>
           <b>{mode==='month'?monthNames[month]+' '+year:year}</b>
           <button className="btn-secondary" aria-label={mode==='month'?'Next month':'Next year'} onClick={()=>mode==='month'?changeMonth(1):setYear(year+1)}>›</button>
-          {mode==='year'&&<button className="btn-secondary" aria-label="Previous year" onClick={()=>setYear(year-1)}>‹</button>}
         </div>
       </div>
       <div className="pnl-year-total"><span>NET P&amp;L</span><strong className={shownPnl>=0?'positive':'negative'}>{money(shownPnl)}</strong><small>{shownTrades.length} recorded trades</small></div>
