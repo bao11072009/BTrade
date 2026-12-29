@@ -58,8 +58,10 @@ void main(){
  col+=vec3(.92,.28,.34)*(streamA*.8+streamB*.65);
  col+=vec3(.52,.66,.8)*stars;
  col*=uIntensity;
+ col=mix(col,vec3(.006,.009,.016),sphere);
+ col+=vec3(.12,.025,.045)*lens*.18;
  col*=1.+uDown*.24;
- float alpha=clamp(ring*.9+innerRing*.35+outerRing*.25+photonRim*.8+jetMask*.56+nebula*.17+stars*.8,0.,.98);
+ float alpha=clamp(ring*.9+innerRing*.35+outerRing*.25+photonRim*.8+jetMask*.56+nebula*.17+stars*.8+sphere*.98,0.,.99);
  alpha*=uIntensity;
  gl_FragColor=vec4(col,alpha);
 }`;
