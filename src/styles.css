@@ -160,3 +160,42 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 @keyframes cosmicRise{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(max-width:600px){.cosmic-kicker{font-size:8px;letter-spacing:3px}.cosmic-content h1{letter-spacing:-2px}.cosmic-quote{max-width:290px}.cosmic-brand{margin-top:65px}}
 @media(prefers-reduced-motion:reduce){.cosmic-content{animation:none}}
+
+
+/* Etched Accretion: atmospheric dashboard backdrop + cinematic intro */
+.app-shell{position:relative;isolation:isolate;background:#05080e}
+.app-shell:has(.home-accretion-bg){background:#05080e}
+.home-accretion-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#111018 0%,#05080e 70%)}
+.home-accretion-bg .etched-accretion{position:absolute;inset:0;width:100%;height:100%;opacity:.78}
+.home-accretion-bg canvas{display:block;width:100%;height:100%}
+.home-accretion-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,7,13,.65),rgba(3,7,13,.26) 48%,rgba(3,7,13,.62)),linear-gradient(0deg,rgba(3,7,13,.66),transparent 45%,rgba(3,7,13,.4));}
+.app-shell:has(.home-accretion-bg) .sidebar{position:relative;z-index:2;background:rgba(5,10,17,.76);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-right-color:rgba(180,202,218,.14)}
+.app-shell:has(.home-accretion-bg) .main-area{position:relative;z-index:1;background:transparent}
+.app-shell:has(.home-accretion-bg) .topbar{background:rgba(5,9,15,.54);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:rgba(180,202,218,.13)}
+.app-shell:has(.home-accretion-bg) .page-content{position:relative;z-index:1}
+.app-shell:has(.home-accretion-bg) .stat-card,
+.app-shell:has(.home-accretion-bg) .panel,
+.app-shell:has(.home-accretion-bg) .news-card,
+.app-shell:has(.home-accretion-bg) .forex-ticker-panel,
+.app-shell:has(.home-accretion-bg) .jarvis-banner{background:rgba(8,15,24,.68);border-color:rgba(174,199,218,.16);backdrop-filter:blur(16px) saturate(115%);-webkit-backdrop-filter:blur(16px) saturate(115%);box-shadow:0 14px 44px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)}
+.app-shell:has(.home-accretion-bg) .forex-ticker-panel{background:rgba(9,17,27,.56)!important}
+.app-shell:has(.home-accretion-bg) .ticker-heading{background:rgba(3,8,14,.24);border-color:rgba(174,199,218,.12)}
+.app-shell:has(.home-accretion-bg) .footer{color:rgba(187,205,219,.55)}
+.etched-accretion{position:absolute;inset:0;overflow:hidden;pointer-events:auto}
+.etched-accretion canvas{display:block;width:100%;height:100%}
+.cosmic-intro{position:fixed;inset:0;z-index:120;overflow:hidden;display:grid;place-items:center;background:#03050a;color:#f3f5f8;isolation:isolate}
+.cosmic-intro .intro-accretion{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.etched-intro-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(2,4,9,.05) 0%,rgba(2,4,9,.32) 48%,rgba(2,4,9,.84) 100%),linear-gradient(90deg,rgba(2,4,9,.35),transparent 35%,transparent 65%,rgba(2,4,9,.35))}
+.etched-intro-content{position:relative;z-index:2;width:min(900px,92vw);padding:32px 20px;text-align:center;display:flex;align-items:center;flex-direction:column;animation:etchedIntroIn 1.2s cubic-bezier(.2,.75,.25,1) both;pointer-events:none}
+.etched-intro-kicker{font:700 9px/1.5 Manrope,sans-serif;letter-spacing:5px;color:rgba(210,220,229,.72);margin-bottom:28px}
+.etched-intro-content h1{font:400 clamp(48px,8.5vw,104px)/.98 Manrope,sans-serif;letter-spacing:-4px;margin:0;color:#f0f1f4;text-shadow:0 10px 60px rgba(0,0,0,.4)}
+.etched-intro-content h1 em{font-style:normal;color:#c1c7d0}
+.etched-intro-content p{font:400 clamp(12px,1.4vw,15px)/1.8 Manrope,sans-serif;letter-spacing:1.4px;color:rgba(222,226,232,.7);margin:24px 0 36px}
+.etched-intro-content button{pointer-events:auto;cursor:pointer;border:1px solid rgba(214,221,231,.48);background:rgba(10,13,20,.38);color:#f2f4f7;padding:15px 25px;border-radius:2px;letter-spacing:2.4px;font:700 9px Manrope,sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .3s,border-color .3s,box-shadow .3s,transform .3s}
+.etched-intro-content button:hover{background:rgba(105,25,39,.35);border-color:rgba(226,164,173,.8);box-shadow:0 0 38px rgba(150,44,60,.2);transform:translateY(-2px)}
+.etched-intro-content button span{margin-left:18px;color:#d8a7ad}
+.etched-intro-brand{display:flex;align-items:center;gap:9px;margin-top:clamp(54px,9vh,90px);color:rgba(220,225,232,.56);font:700 9px Manrope,sans-serif;letter-spacing:3px}
+.etched-intro-brand i{width:20px;height:20px;border:1px solid rgba(212,220,231,.48);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;color:#e0e4eb}
+@keyframes etchedIntroIn{from{opacity:0;transform:translateY(15px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-width:600px){.etched-intro-kicker{font-size:8px;letter-spacing:3px}.etched-intro-content h1{letter-spacing:-2px}.etched-intro-content p{max-width:300px}.etched-intro-brand{margin-top:60px}}
+@media(prefers-reduced-motion:reduce){.etched-intro-content{animation:none}}
