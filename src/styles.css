@@ -32,3 +32,63 @@
 .live-calendar .tradingview-widget-container{width:100%}
 .live-calendar iframe{width:100%!important}
 @media(max-width:900px){.intelligence-cards{grid-template-columns:1fr}.ticker-heading{align-items:flex-start;flex-direction:column}.ticker-heading small{text-align:left}}
+
+/* BTrade visual refinements */
+.page-content{font-size:14px}
+.page-enter{animation:pageReveal .42s cubic-bezier(.2,.75,.25,1) both}
+@keyframes pageReveal{from{opacity:0;transform:translateY(13px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.nav-link{transition:background .28s,color .28s,transform .28s,box-shadow .28s}
+.nav-link:hover{transform:translateX(3px)}
+.panel,.stat-card,.news-card,.watch-row,.btn-primary,.btn-secondary{transition:background-color .3s,border-color .3s,box-shadow .3s,transform .3s}
+.page-head h1{font-size:34px}
+.page-head p,.panel-heading p,.stat-bottom,.data-table td,.headline-row b,.news-card p,.watch-row b{font-size:11px}
+.panel-heading h2{font-size:17px}
+.stat-label,.eyebrow,.data-table th{font-size:10px}
+.stat-value{font-size:29px}
+.nav-link{font-size:13px}
+.chart-foot,.chart-y{font-size:10px}
+.balance-control{display:flex;justify-content:flex-end;margin:-6px 0 7px}
+.balance-control label{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);font-weight:700}
+.balance-control input{width:125px;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+.equity-chart svg{overflow:visible}
+.theme-dark .forex-ticker-panel{background:#1b221f;border-color:#303a34;color:#edf1ed}
+.theme-dark .ticker-heading{border-color:#303a34}
+.theme-dark .ticker-heading small{color:#a5afa8}
+.ff-calendar-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;min-height:720px}
+.ff-calendar-frame iframe{display:block;width:100%;height:720px;border:0;background:#fff}
+.theme-dark .ff-calendar-frame{background:#171e1a;border-color:#303a34}
+.theme-dark .ff-calendar-frame iframe{color-scheme:dark;background:#171e1a}
+.watch-group{margin:18px 0}
+.watch-group-head{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;border-bottom:1px solid var(--line)}
+.watch-group-head h3{font-size:14px;margin:0}
+.pnl-summary{padding:20px;display:grid;grid-template-columns:1fr auto;gap:12px;margin-bottom:13px}
+.pnl-summary h2{font:700 19px Manrope;margin:0}
+.pnl-summary p{font-size:11px;color:var(--muted);margin:6px 0}
+.year-controls{display:flex;align-items:center;gap:9px}
+.year-controls button{min-width:34px;padding:0}
+.pnl-year-total{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;display:flex;align-items:center;gap:15px}
+.pnl-year-total span,.pnl-year-total small{font-size:10px;color:var(--muted)}
+.pnl-year-total strong{font-size:20px}
+.pnl-legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 2px 16px;font-size:10px;color:var(--muted)}
+.pnl-legend span{display:flex;align-items:center;gap:6px}
+.pnl-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.pnl-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.pnl-month{padding:13px;min-width:0}
+.pnl-month h3{font:700 13px Manrope;margin:0 0 10px}
+.pnl-weekdays,.pnl-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.pnl-weekdays span{text-align:center;font-size:8px;color:var(--muted);padding:3px 0}
+.pnl-day{min-width:0;min-height:31px;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.pnl-day b{font-size:9px}
+.pnl-day small{font-size:7px;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnl-day.empty{background:transparent}
+.pnl-day.no-trade-day{background:var(--surface2);color:var(--faint)}
+.pnl-day.profit-day{background:#dff2e7;color:#176b43}
+.pnl-day.loss-day{background:#f8e2e0;color:#a63232}
+.pnl-day.flat-day{background:#e8e9e7;color:#5d655f}
+.theme-dark .pnl-day.profit-day{background:#1f4935;color:#9ce0b7}
+.theme-dark .pnl-day.loss-day{background:#542d30;color:#ffaaa7}
+.theme-dark .pnl-day.flat-day{background:#39413c;color:#d2d8d3}
+.pnl-detail{padding:18px;margin-top:14px}
+@media(max-width:1050px){.pnl-month-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.pnl-month-grid{grid-template-columns:1fr}.pnl-summary{grid-template-columns:1fr}.year-controls{justify-content:flex-start}.pnl-day{min-height:37px}}
+@media(prefers-reduced-motion:reduce){.page-enter{animation:none}.nav-link:hover{transform:none}}
