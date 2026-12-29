@@ -6,7 +6,7 @@ type Ripple = { x: number; y: number; born: number; angle: number };
 
 const photos = [
   "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Warren_Buffett_KU_Visit.jpg/1280px-Warren_Buffett_KU_Visit.jpg",
-  "https://upload.wikimedia.org/wikipedia/commons/e/ed/Benjamin_Franklin.png",
+  "https://upload.wikimedia.org/wikipedia/commons/e/e2/Benjamin_Franklin.png",
   "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&fm=jpg&q=90&w=1600",
 ];
 
