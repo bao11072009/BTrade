@@ -97,7 +97,7 @@ export default function App(){
         {page==='overview'&&<Overview stats={stats} trades={trades} news={news} onGo={go} onAdd={()=>setModal(true)}/>}
         {page==='journal'&&<Journal trades={filtered} query={query} setQuery={setQuery} onDelete={deleteTrade} onAdd={()=>setModal(true)}/>}
         {page==='analytics'&&<Analytics stats={stats} trades={trades}/>}
-        {page==='calendar'&&<CalendarPage events={calendar}/>}
+        {page==='calendar'&&<CalendarPage/>}
         {page==='news'&&<NewsPage news={news}/>}
         {page==='watch'&&<WatchPage news={news} events={calendar}/>}
         {page==='jarvis'&&<Jarvis state={jarvisState} setState={setJarvisState} busy={busy} onScan={runScan} report={report} opportunities={opportunities} scanTime={scanTime} newsCount={news.length} eventCount={calendar.length}/>}
