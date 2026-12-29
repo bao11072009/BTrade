@@ -50,7 +50,7 @@ export default function App(){
   useEffect(()=>{localStorage.setItem('btrade-starting-balance',String(startingBalance));},[startingBalance]);
   useEffect(()=>{localStorage.setItem('btrade-dark-mode',String(dark));},[dark]);
   useEffect(()=>{localStorage.setItem('btrade-calendar-mode',calendarMode);},[calendarMode]);
-  useEffect(()=>{try{localStorage.setItem('btrade-trades-cache',JSON.stringify(trades));}catch(e){console.error('Trade backup failed',e);}},[trades]);
+  useEffect(()=>{if(!loading){try{localStorage.setItem('btrade-trades-cache',JSON.stringify(trades));}catch(e){console.error('Trade backup failed',e);}}},[trades,loading]);
   const [form,setForm]=useState({pair:'EURUSD',position:'LONG',pnl:'',entry_price:'',exit_price:'',lot_size:'',opened_at:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16),notes:''});
   const notify=useCallback((s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2800)},[]);
   const refresh=useCallback(async()=>{
