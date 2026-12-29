@@ -77,12 +77,11 @@ export default function App(){
   const [pairOpen,setPairOpen]=useState(false);
   const [pairActive,setPairActive]=useState(0);
   const pairInput=useRef<HTMLInputElement>(null);
-  const [calendarMode,setCalendarMode]=useState<'month'|'year'>(()=>localStorage.getItem('btrade-calendar-mode')==='year'?'year':'month');
+  const [pnlMode,setPnlMode]=useState<'month'|'year'>('month');
   const [startingBalance,setStartingBalance]=useState(()=>{const raw=localStorage.getItem('btrade-starting-balance');const v=raw===null?0:Number(raw);return Number.isFinite(v)?v:0;});
   const [calendarYear,setCalendarYear]=useState(new Date().getFullYear());
   const importInput=useRef<HTMLInputElement>(null);
   useEffect(()=>{localStorage.setItem('btrade-starting-balance',String(startingBalance));},[startingBalance]);
-  useEffect(()=>{localStorage.setItem('btrade-calendar-mode',calendarMode);},[calendarMode]);
   useEffect(()=>{if(!loading){try{localStorage.setItem('btrade-trades-cache',JSON.stringify(trades));}catch(e){console.error('Trade backup failed',e);}}},[trades,loading]);
   const [form,setForm]=useState({pair:'EURUSD',position:'LONG',pnl:'',lot_size:'',opened_at:new Date().toLocaleDateString('en-US')});
   const notify=useCallback((s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2800)},[]);
@@ -152,8 +151,8 @@ export default function App(){
         {page==='overview'&&<Overview stats={stats} trades={trades} news={news} onGo={go} onAdd={()=>setModal(true)} startingBalance={startingBalance} setStartingBalance={setStartingBalance} dark={dark}/>}
         {page==='journal'&&<Journal trades={filtered} query={query} setQuery={setQuery} onDelete={deleteTrade} onAdd={()=>setModal(true)}/>}
         {page==='analytics'&&<Analytics stats={stats} trades={trades}/>}
-        {page==='calendar'&&<CalendarPage dark={dark} mode={calendarMode} setMode={setCalendarMode}/>}
-        {page==='pnlcalendar'&&<PnLCalendar trades={trades} year={calendarYear} setYear={setCalendarYear}/>} 
+        {page==='calendar'&&<CalendarPage dark={dark}/>}
+        {page==='pnlcalendar'&&<PnLCalendar trades={trades} year={calendarYear} setYear={setCalendarYear} mode={pnlMode} setMode={setPnlMode}/>} 
         {page==='news'&&<NewsPage news={news}/>}
         {page==='watch'&&<WatchPage news={news} events={calendar}/>}
         {page==='jarvis'&&<Jarvis state={jarvisState} setState={setJarvisState} busy={busy} onScan={runScan} report={report} opportunities={opportunities} scanTime={scanTime} newsCount={news.length} eventCount={calendar.length}/>}
@@ -182,7 +181,31 @@ function Journal({trades,query,setQuery,onDelete,onAdd}:any){return <section cla
 function TradeTable({trades,onDelete,compact=false}:any){return <div className="table-scroll"><table className="data-table"><thead><tr><th>PAIR</th><th>POSITION</th><th>SESSION</th><th>{compact?'DATE':'OPENED AT'}</th>{!compact&&<><th>ENTRY / EXIT</th><th>LOT</th></>}<th className="align-right">P&amp;L</th>{onDelete&&<th/>}</tr></thead><tbody>{trades.map((t:Trade)=><tr key={t.id}><td><b className="pair-cell">{t.pair}</b></td><td><span className={`position-tag ${t.position==='LONG'?'long':'short'}`}>{t.position}</span></td><td><span className="session-tag">{t.session}</span></td><td>{dateLabel(t.opened_at)}</td>{!compact&&<><td>{t.entry_price??'—'} / {t.exit_price??'—'}</td><td>{t.lot_size??'—'}</td></>}<td className={`align-right pnl-cell ${t.pnl>=0?'positive':'negative'}`}>{money(t.pnl)}</td>{onDelete&&<td><button className="row-action" title="Delete trade" onClick={()=>onDelete(t.id)}><Trash2 size={14}/></button></td>}</tr>)}</tbody></table>{!trades.length&&<Empty text="No trades found. Record your first entry to begin."/>}</div>}
 function Analytics({stats,trades}:any){const pairs=Object.entries(trades.reduce((a:any,t:Trade)=>{a[t.pair]??={pnl:0,count:0};a[t.pair].pnl+=t.pnl;a[t.pair].count++;return a},{})).sort((a:any,b:any)=>b[1].pnl-a[1].pnl);const sessions=Object.entries(trades.reduce((a:any,t:Trade)=>{a[t.session]??={pnl:0,count:0};a[t.session].pnl+=t.pnl;a[t.session].count++;return a},{})).sort((a:any,b:any)=>b[1].pnl-a[1].pnl);return <><div className="stats-grid four"><StatCard label="AVERAGE WIN" value={money(stats.avgWin)} sub="Per winning trade" icon={ArrowUpRight}/><StatCard label="AVERAGE LOSS" value={money(-stats.avgLoss)} sub="Per losing trade" icon={ArrowDownRight} negative/><StatCard label="BEST TRADE" value={money(stats.best)} sub="Highest recorded P&L" icon={TrendingUp}/><StatCard label="WORST TRADE" value={money(stats.worst)} sub="Lowest recorded P&L" icon={Activity} negative/></div><div className="overview-grid"><Breakdown title="Performance by pair" eyebrow="PAIR BREAKDOWN" rows={pairs}/><Breakdown title="Performance by session" eyebrow="SESSION BREAKDOWN" rows={sessions}/></div><section className="panel insight-panel"><div className="eyebrow">PERFORMANCE SNAPSHOT</div><h2>Consistency over time</h2><p>{stats.count?`You have recorded ${stats.count} trades, with ${stats.wins} profitable entries. Your current win rate is ${stats.rate.toFixed(1)}% and your profit factor is ${stats.pf===Infinity?'infinite':stats.pf.toFixed(2)}.`:'Your analytics will develop as you add journal entries. Focus on recording complete, consistent information.'}</p></section></>}
 function Breakdown({title,eyebrow,rows}:any){return <section className="panel breakdown-panel"><div className="panel-heading"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div></div>{rows.length?rows.map(([name,v]:any)=><div className="breakdown-row" key={name}><div><b>{name}</b><small>{v.count} trades</small></div><strong className={v.pnl>=0?'positive':'negative'}>{money(v.pnl)}</strong><div className="bar-track"><i style={{width:`${Math.max(3,Math.abs(v.pnl)/(Math.max(...rows.map((x:any)=>Math.abs(x[1].pnl)),1))*100)}%`}}/></div></div>):<Empty text="Not enough trade data yet."/>}</section>}
-function CalendarPage({dark,mode,setMode}:any){const host=useRef<HTMLDivElement|null>(null);useEffect(()=>{if(!host.current)return;host.current.innerHTML='';const script=document.createElement('script');script.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';script.async=true;script.type='text/javascript';script.innerHTML=JSON.stringify({colorTheme:dark?'dark':'light',isTransparent:true,width:'100%',height:'680',locale:'en',importanceFilter:'0,1',currencyFilter:'USD,EUR,GBP,JPY,AUD,CAD,CHF,NZD',dateRange:mode==='month'?'1M':'12M'});host.current.appendChild(script);return()=>{if(host.current)host.current.innerHTML='';};},[dark,mode]);return <section className="tv-calendar-page"><div className="panel tv-calendar-header"><div><div className="eyebrow">TRADINGVIEW / ECONOMIC EVENTS</div><h2>Economic calendar</h2><p>Track scheduled macroeconomic releases and central-bank events. Data is provided by TradingView.</p></div><div className="calendar-mode-switch"><button className={mode==='month'?'selected':''} onClick={()=>setMode('month')}><CalendarDays size={15}/> Month</button><button className={mode==='year'?'selected':''} onClick={()=>setMode('year')}><CalendarDays size={15}/> Year</button></div></div><div className="tv-calendar-shell"><div className="tv-calendar-caption"><span><i/> LIVE SOURCE · TRADINGVIEW</span><small>{mode==='month'?'Monthly view · approximately 1 month':'Yearly view · approximately 12 months'}</small></div><div className="tradingview-widget-container tv-calendar-custom" ref={host}><div className="tradingview-widget-container__widget"/></div><div className="tv-calendar-footer"><span>Events, times and impact classifications are supplied by TradingView.</span><a href="https://www.tradingview.com/economic-calendar/" target="_blank" rel="noreferrer">Open TradingView calendar <ExternalLink size={13}/></a></div></div></section>}
+function CalendarPage({dark}:any){
+  const host=useRef<HTMLDivElement|null>(null);
+  useEffect(()=>{
+    if(!host.current)return;
+    host.current.innerHTML='';
+    const script=document.createElement('script');
+    script.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';
+    script.async=true;
+    script.type='text/javascript';
+    script.innerHTML=JSON.stringify({colorTheme:dark?'dark':'light',isTransparent:true,width:'100%',height:'680',locale:'en',importanceFilter:'0,1',currencyFilter:'USD,EUR,GBP,JPY,AUD,CAD,CHF,NZD',dateRange:'1M'});
+    host.current.appendChild(script);
+    return()=>{if(host.current)host.current.innerHTML='';};
+  },[dark]);
+  return <section className="tv-calendar-page">
+    <div className="panel tv-calendar-header">
+      <div><div className="eyebrow">TRADINGVIEW / ECONOMIC EVENTS</div><h2>Economic calendar</h2><p>Track scheduled macroeconomic releases and central-bank events. Data is provided by TradingView.</p></div>
+      <div className="calendar-source-note"><CalendarDays size={16}/><span>Upcoming events</span></div>
+    </div>
+    <div className="tv-calendar-shell">
+      <div className="tv-calendar-caption"><span><i/> LIVE SOURCE · TRADINGVIEW</span><small>Upcoming economic releases</small></div>
+      <div className="tradingview-widget-container tv-calendar-custom" ref={host}><div className="tradingview-widget-container__widget"/></div>
+      <div className="tv-calendar-footer"><span>Events, times and impact classifications are supplied by TradingView.</span><a href="https://www.tradingview.com/economic-calendar/" target="_blank" rel="noreferrer">Open TradingView calendar <ExternalLink size={13}/></a></div>
+    </div>
+  </section>
+}
 function NewsPage({news}:any){return <div className="news-grid">{news.map((n:NewsItem,i:number)=><a className="panel news-card" href={n.link||'#'} target="_blank" rel="noreferrer" key={i}><div className="news-card-top"><span>{n.source}</span><span>{n.category}</span></div><h2>{n.title}</h2><p>{n.summary||'Open the original source for the full report.'}</p><div className="news-card-foot"><span>{n.publishedAt?dateLabel(n.publishedAt):'Recently published'}</span><ExternalLink size={15}/></div></a>)}{!news.length&&<section className="panel"><Empty text="News feeds are currently unavailable. Try refreshing later."/></section>}</div>}
 function WatchPage({news,events}:any){const items=[...events.map((e:any)=>({title:e.title,sub:(e.currency||'FX')+' · '+(e.time?new Date(e.time).toLocaleString():'Scheduled event'),level:String(e.impact||'MEDIUM').toUpperCase(),score:e.impact==='HIGH'?5:3})),...news.map((n:NewsItem)=>({title:n.title,sub:n.source+' · '+(n.publishedAt?dateLabel(n.publishedAt):'Publication time unavailable'),level:(n.importanceScore||0)>=5?'HIGH':(n.importanceScore||0)>=3?'MEDIUM':'LOW',score:n.importanceScore||0}))].filter((x:any)=>x.level==='HIGH'||x.level==='CRITICAL'||x.level==='MEDIUM').sort((x:any,y:any)=>y.score-x.score);const high=items.filter((x:any)=>x.level==='HIGH'||x.level==='CRITICAL'),medium=items.filter((x:any)=>x.level==='MEDIUM');const group=(title:string,rows:any[],level:string)=><section className="watch-group"><div className="watch-group-head"><h3>{title}</h3><span className="pill">{rows.length} ITEMS</span></div>{rows.map((x:any,i:number)=><div className="watch-row" key={x.title+i}><span className={'watch-mark '+level.toLowerCase()}/><div><b>{x.title}</b><small>{x.sub}</small></div><span className={'impact-tag '+level.toLowerCase()}>{level}</span></div>)}</section>;return <section className="panel full-panel"><div className="panel-heading"><div><div className="eyebrow">RISK & EVENT CONTEXT</div><h2>High-impact watch</h2><p>Highest-impact market headlines first, followed by medium-impact developments.</p></div><span className="pill">{items.length} ITEMS</span></div>{group('Highest impact on FX',high,'HIGH')}{group('Medium impact on FX',medium,'MEDIUM')}{!items.length&&<Empty text="No high- or medium-impact items are currently available from connected feeds."/>}<div className="notice-note"><ShieldCheck size={16}/> Impact tiers are headline classifications, not guaranteed market outcomes. Check publication sources and timestamps.</div></section>}
 function Jarvis({state,setState,busy,onScan,report,scanTime,newsCount,eventCount}:any){
@@ -206,5 +229,62 @@ function Jarvis({state,setState,busy,onScan,report,scanTime,newsCount,eventCount
     <div className="jarvis-footnote"><Zap size={15}/> News feeds are refreshed by the server cache. FX quotes and economic-event availability depend on the external provider and its market-data licensing; verify source timestamps.</div>
   </>;
 }
-function PnLCalendar({trades,year,setYear}:any){const daily=trades.reduce((acc:any,t:Trade)=>{const d=new Date(t.opened_at);if(Number.isNaN(d.getTime()))return acc;const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');acc[key]??={pnl:0,count:0,profit:0,loss:0};acc[key].pnl+=Number(t.pnl||0);acc[key].count++;if(t.pnl>0)acc[key].profit+=t.pnl;if(t.pnl<0)acc[key].loss+=Math.abs(t.pnl);return acc;},{});const yearTrades=trades.filter((t:Trade)=>new Date(t.opened_at).getFullYear()===year);const yearPnl=yearTrades.reduce((s:number,t:Trade)=>s+Number(t.pnl||0),0);const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];const weekdays=['M','T','W','T','F','S','S'];return <section className="pnl-calendar-page"><div className="panel pnl-summary"><div><div className="eyebrow">YEARLY PERFORMANCE</div><h2>{year} P&amp;L calendar</h2><p>Daily net results grouped by trade opening date.</p></div><div className="year-controls"><button className="btn-secondary" onClick={()=>setYear(year-1)}>‹</button><b>{year}</b><button className="btn-secondary" onClick={()=>setYear(year+1)}>›</button></div><div className="pnl-year-total"><span>NET P&amp;L</span><strong className={yearPnl>=0?'positive':'negative'}>{money(yearPnl)}</strong><small>{yearTrades.length} recorded trades</small></div></div><div className="pnl-legend"><span><i className="profit-day"/> Net profit</span><span><i className="loss-day"/> Net loss</span><span><i className="flat-day"/> Break-even</span></div><div className="pnl-month-grid">{monthNames.map((name,m)=>{const first=new Date(year,m,1),days=new Date(year,m+1,0).getDate(),offset=(first.getDay()+6)%7;return <section className="panel pnl-month" key={name}><h3>{name}</h3><div className="pnl-weekdays">{weekdays.map((d,i)=><span key={i}>{d}</span>)}</div><div className="pnl-days">{Array.from({length:offset},(_,i)=><span className="pnl-day empty" key={'e'+i}/>)}{Array.from({length:days},(_,i)=>{const day=i+1,key=year+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0'),v=daily[key],cls=v?(v.pnl>0?'profit-day':v.pnl<0?'loss-day':'flat-day'):'no-trade-day';return <div className={'pnl-day '+cls} key={day} title={v?key+' · '+money(v.pnl)+' · '+v.count+' trades · Profit '+money(v.profit)+' · Loss '+money(-v.loss):key}><b>{day}</b>{v&&<small>{money(v.pnl)}</small>}</div>})}</div></section>})}</div><section className="panel pnl-detail"><div className="panel-heading"><div><div className="eyebrow">DAILY BREAKDOWN</div><h2>Trading days</h2></div></div><div className="table-scroll"><table className="data-table"><thead><tr><th>DATE</th><th>TRADES</th><th>GROSS PROFIT</th><th>GROSS LOSS</th><th className="align-right">NET P&amp;L</th></tr></thead><tbody>{Object.entries(daily).filter(([k]:any)=>k.startsWith(String(year))).sort(([a]:any,[b]:any)=>b.localeCompare(a)).map(([k,v]:any)=><tr key={k}><td>{k}</td><td>{v.count}</td><td className="positive">{money(v.profit)}</td><td className="negative">{money(-v.loss)}</td><td className={'align-right pnl-cell '+(v.pnl>=0?'positive':'negative')}>{money(v.pnl)}</td></tr>)}</tbody></table>{!yearTrades.length&&<Empty text="No trades recorded for this year yet."/>}</div></section></section>}
+function PnLCalendar({trades,year,setYear,mode,setMode}:any){
+  const [month,setMonth]=useState(new Date().getMonth());
+  const daily=useMemo(()=>{
+    const result:any={};
+    trades.forEach((t:Trade)=>{
+      const d=new Date(t.opened_at);
+      if(Number.isNaN(d.getTime()))return;
+      const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      result[key]??={pnl:0,count:0,profit:0,loss:0};
+      result[key].pnl+=Number(t.pnl||0);result[key].count++;
+      if(t.pnl>0)result[key].profit+=t.pnl;
+      if(t.pnl<0)result[key].loss+=Math.abs(t.pnl);
+    });
+    return result;
+  },[trades]);
+  const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const weekdays=['M','T','W','T','F','S','S'];
+  const shownTrades=trades.filter((t:Trade)=>{const d=new Date(t.opened_at);return !Number.isNaN(d.getTime())&&d.getFullYear()===year&&(mode==='year'||d.getMonth()===month);});
+  const shownPnl=shownTrades.reduce((s:number,t:Trade)=>s+Number(t.pnl||0),0);
+  const changeMonth=(delta:number)=>{const next=new Date(year,month+delta,1);setYear(next.getFullYear());setMonth(next.getMonth());};
+  const renderMonth=(m:number)=><section className="panel pnl-month" key={m}>
+    <h3>{monthNames[m]} {year}</h3>
+    <div className="pnl-weekdays">{weekdays.map((d,i)=><span key={i}>{d}</span>)}</div>
+    <div className="pnl-days">
+      {Array.from({length:(new Date(year,m,1).getDay()+6)%7},(_,i)=><span className="pnl-day empty" key={'e'+i}/>)}
+      {Array.from({length:new Date(year,m+1,0).getDate()},(_,i)=>{
+        const day=i+1,key=year+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0'),v=daily[key];
+        const cls=v?(v.pnl>0?'profit-day':v.pnl<0?'loss-day':'flat-day'):'no-trade-day';
+        return <div className={'pnl-day '+cls} key={day} title={v?key+' · '+money(v.pnl)+' · '+v.count+' trades · Profit '+money(v.profit)+' · Loss '+money(-v.loss):key}><b>{day}</b>{v&&<small>{money(v.pnl)}</small>}</div>;
+      })}
+    </div>
+  </section>;
+  return <section className="pnl-calendar-page">
+    <div className="panel pnl-summary">
+      <div><div className="eyebrow">PERSONAL PERFORMANCE</div><h2>{mode==='year'?year+' P&L calendar':monthNames[month]+' '+year+' P&L calendar'}</h2><p>Daily net results grouped by trade opening date.</p></div>
+      <div className="pnl-calendar-controls">
+        <div className="calendar-mode-switch">
+          <button className={mode==='month'?'selected':''} onClick={()=>setMode('month')}><CalendarDays size={15}/> Month</button>
+          <button className={mode==='year'?'selected':''} onClick={()=>setMode('year')}><CalendarDays size={15}/> Year</button>
+        </div>
+        <div className="year-controls">
+          {mode==='month'&&<button className="btn-secondary" aria-label="Previous month" onClick={()=>changeMonth(-1)}>‹</button>}
+          <b>{mode==='month'?monthNames[month]+' '+year:year}</b>
+          <button className="btn-secondary" aria-label={mode==='month'?'Next month':'Next year'} onClick={()=>mode==='month'?changeMonth(1):setYear(year+1)}>›</button>
+          {mode==='year'&&<button className="btn-secondary" aria-label="Previous year" onClick={()=>setYear(year-1)}>‹</button>}
+        </div>
+      </div>
+      <div className="pnl-year-total"><span>NET P&amp;L</span><strong className={shownPnl>=0?'positive':'negative'}>{money(shownPnl)}</strong><small>{shownTrades.length} recorded trades</small></div>
+    </div>
+    <div className="pnl-legend"><span><i className="profit-day"/> Net profit</span><span><i className="loss-day"/> Net loss</span><span><i className="flat-day"/> Break-even</span></div>
+    <div className={'pnl-month-grid '+(mode==='month'?'single':'')}>{mode==='month'?renderMonth(month):monthNames.map((_,m)=>renderMonth(m))}</div>
+    <section className="panel pnl-detail"><div className="panel-heading"><div><div className="eyebrow">{mode==='year'?'YEARLY':'MONTHLY'} BREAKDOWN</div><h2>Trading days</h2></div></div>
+      <div className="table-scroll"><table className="data-table"><thead><tr><th>DATE</th><th>TRADES</th><th>GROSS PROFIT</th><th>GROSS LOSS</th><th className="align-right">NET P&amp;L</th></tr></thead><tbody>
+        {Object.entries(daily).filter(([k]:any)=>mode==='year'?k.startsWith(String(year)):k.startsWith(year+'-'+String(month+1).padStart(2,'0')+'-')).sort(([a]:any,[b]:any)=>b.localeCompare(a)).map(([k,v]:any)=><tr key={k}><td>{k}</td><td>{v.count}</td><td className="positive">{money(v.profit)}</td><td className="negative">{money(-v.loss)}</td><td className={'align-right pnl-cell '+(v.pnl>=0?'positive':'negative')}>{money(v.pnl)}</td></tr>)}
+      </tbody></table>{!shownTrades.length&&<Empty text={mode==='year'?'No trades recorded for this year yet.':'No trades recorded for this month yet.'}/>}</div>
+    </section>
+  </section>;
+}
 function Empty({text}: {text:string}){return <div className="empty-state"><div className="empty-icon"><FileText size={18}/></div><b>Nothing to show yet</b><span>{text}</span></div>}
