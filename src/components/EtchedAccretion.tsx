@@ -215,21 +215,23 @@ export default function EtchedAccretion({
         powerPreference: "high-performance",
       });
       if (!gl) throw new Error("WebGL2 is not supported by this browser");
+      const context = gl;
 
-      const vertex = compileShader(gl, gl.VERTEX_SHADER, VERTEX);
-      const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-      program = gl.createProgram();
-      if (!program) throw new Error("Unable to create WebGL program");
-      gl.attachShader(program, vertex);
-      gl.attachShader(program, fragment);
-      gl.linkProgram(program);
-      gl.deleteShader(vertex);
-      gl.deleteShader(fragment);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(program) || "WebGL program link failed");
+      const vertex = compileShader(context, context.VERTEX_SHADER, VERTEX);
+      const fragment = compileShader(context, context.FRAGMENT_SHADER, FRAGMENT);
+      const shaderProgram = context.createProgram();
+      if (!shaderProgram) throw new Error("Unable to create WebGL program");
+      program = shaderProgram;
+      context.attachShader(shaderProgram, vertex);
+      context.attachShader(shaderProgram, fragment);
+      context.linkProgram(shaderProgram);
+      context.deleteShader(vertex);
+      context.deleteShader(fragment);
+      if (!context.getProgramParameter(shaderProgram, context.LINK_STATUS)) {
+        throw new Error(context.getProgramInfoLog(shaderProgram) || "WebGL program link failed");
       }
 
-      gl.useProgram(program);
+      context.useProgram(shaderProgram);
       const resolutionLoc = gl.getUniformLocation(program, "uResolution");
       const mouseLoc = gl.getUniformLocation(program, "uMouse");
       const timeLoc = gl.getUniformLocation(program, "uTime");
@@ -241,7 +243,7 @@ export default function EtchedAccretion({
       gl.clearColor(0, 0, 0, 0);
 
       const resize = () => {
-        if (!gl || lost) return;
+        if (!context || lost) return;
         const rect = element.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 1.65);
         const width = Math.max(1, Math.round(rect.width * dpr));
@@ -250,10 +252,10 @@ export default function EtchedAccretion({
           canvas.width = width;
           canvas.height = height;
         }
-        gl.viewport(0, 0, width, height);
-        gl.useProgram(program);
-        gl.uniform2f(resolutionLoc, width, height);
-        gl.uniform1f(intensityLoc, intensity);
+        context.viewport(0, 0, width, height);
+        context.useProgram(shaderProgram);
+        context.uniform2f(resolutionLoc, width, height);
+        context.uniform1f(intensityLoc, intensity);
       };
 
       const onMove = (event: PointerEvent) => {
@@ -289,17 +291,17 @@ export default function EtchedAccretion({
       }
 
       const render = (now: number) => {
-        if (!gl || !program || lost) return;
+        if (!context || !shaderProgram || lost) return;
         if (!start) start = now;
         const dt = reducedMotion.matches ? 0 : Math.min((now - start) * 0.001, 120);
         pointer.x += (target.x - pointer.x) * 0.055;
         pointer.y += (target.y - pointer.y) * 0.055;
-        gl.useProgram(program);
-        gl.uniform1f(timeLoc, dt);
-        gl.uniform2f(mouseLoc, interactive ? pointer.x : 0.5, interactive ? pointer.y : 0.5);
-        gl.uniform1f(downLoc, interactive ? pointer.down : 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        context.useProgram(shaderProgram);
+        context.uniform1f(timeLoc, dt);
+        context.uniform2f(mouseLoc, interactive ? pointer.x : 0.5, interactive ? pointer.y : 0.5);
+        context.uniform1f(downLoc, interactive ? pointer.down : 0);
+        context.clear(context.COLOR_BUFFER_BIT);
+        context.drawArrays(context.TRIANGLES, 0, 3);
         raf = requestAnimationFrame(render);
       };
       raf = requestAnimationFrame(render);
