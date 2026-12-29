@@ -7,6 +7,7 @@ import {
   Upload, Wallet, X, Zap
 } from 'lucide-react';
 import { ParticleAgent, type ParticleAgentState } from './components/ParticleAgent';
+import CosmicIntro from './components/CosmicIntro';
 
 type Trade = {
   id: number; pair: string; position: 'LONG'|'SHORT'; pnl: number; entry_price?: number|null;
@@ -70,16 +71,19 @@ export default function App(){
   const [opportunities,setOpportunities]=useState<any[]>([]);
   const [scanTime,setScanTime]=useState('Not run yet');
   const [strategy,setStrategy]=useState({style:'trend',session:'ANY',risk:'moderate'});
-  const [dark,setDark]=useState(()=>localStorage.getItem('btrade-dark-mode')==='true');
+  const dark=true;
+  const [showIntro,setShowIntro]=useState(()=>!sessionStorage.getItem('btrade-intro-seen'));
+  const [pairOpen,setPairOpen]=useState(false);
+  const [pairActive,setPairActive]=useState(0);
+  const pairInput=useRef<HTMLInputElement>(null);
   const [calendarMode,setCalendarMode]=useState<'month'|'year'>(()=>localStorage.getItem('btrade-calendar-mode')==='year'?'year':'month');
   const [startingBalance,setStartingBalance]=useState(()=>{const raw=localStorage.getItem('btrade-starting-balance');const v=raw===null?0:Number(raw);return Number.isFinite(v)?v:0;});
   const [calendarYear,setCalendarYear]=useState(new Date().getFullYear());
   const importInput=useRef<HTMLInputElement>(null);
   useEffect(()=>{localStorage.setItem('btrade-starting-balance',String(startingBalance));},[startingBalance]);
-  useEffect(()=>{localStorage.setItem('btrade-dark-mode',String(dark));},[dark]);
   useEffect(()=>{localStorage.setItem('btrade-calendar-mode',calendarMode);},[calendarMode]);
   useEffect(()=>{if(!loading){try{localStorage.setItem('btrade-trades-cache',JSON.stringify(trades));}catch(e){console.error('Trade backup failed',e);}}},[trades,loading]);
-  const [form,setForm]=useState({pair:'EURUSD',position:'LONG',pnl:'',entry_price:'',exit_price:'',lot_size:'',opened_at:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16),notes:''});
+  const [form,setForm]=useState({pair:'EURUSD',position:'LONG',pnl:'',lot_size:'',opened_at:new Date().toISOString().slice(0,10)});
   const notify=useCallback((s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2800)},[]);
   const refresh=useCallback(async()=>{
     setLoading(true);
@@ -108,10 +112,10 @@ export default function App(){
     e.preventDefault();setBusy(true);
     try{
       const opened=new Date(form.opened_at);
-      const payload={...form,pnl:Number(form.pnl),entry_price:form.entry_price?Number(form.entry_price):null,exit_price:form.exit_price?Number(form.exit_price):null,lot_size:form.lot_size?Number(form.lot_size):null,opened_at:opened.toISOString(),closed_at:null,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,session:sessionFor(opened)};
+      const payload={...form,pnl:Number(form.pnl),lot_size:form.lot_size?Number(form.lot_size):null,opened_at:new Date(form.opened_at+'T12:00:00').toISOString(),closed_at:null,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,session:sessionFor(opened)};
       const d:Trade={...payload,position:form.position as 'LONG'|'SHORT',id:Date.now()};
       await writeLocalTrade(d);
-      setTrades(v=>[d,...v]);setModal(false);setForm(v=>({...v,pnl:'',entry_price:'',exit_price:'',lot_size:'',notes:''}));notify('Trade saved on this device.');
+      setTrades(v=>[d,...v]);setModal(false);setForm(v=>({...v,pnl:'',lot_size:''}));notify('Trade saved on this device.');
     }catch(err:any){notify(err.message||'Could not save trade.')}finally{setBusy(false)}
   };
   const deleteTrade=async(id:number)=>{if(!confirm('Delete this journal entry?'))return;try{await removeLocalTrade(id);setTrades(v=>v.filter(t=>t.id!==id));notify('Trade deleted from this device.')}catch{notify('Could not delete this trade.')}};
@@ -127,13 +131,13 @@ export default function App(){
   };
   const go=(id:Page)=>{setPage(id);if(id==='jarvis')setJarvisState('idle')};
   const title=page==='overview'?'Overview':page==='journal'?'Trade journal':page==='analytics'?'Analytics':page==='calendar'?'Economic calendar':page==='pnlcalendar'?'PnL Calendar':page==='news'?'Market news':page==='watch'?'High-impact watch':'JARVIS';
-  return <div className={`app-shell ${dark?'theme-dark':''}`}>
+  return <div className="app-shell theme-dark">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><span>B</span></div><div><b>BTrade</b><small>MARKET WORKSPACE</small></div></div>
       <div className="side-scroll">
         {['Workspace','Markets','Intelligence'].map(group=><div className="nav-group" key={group}><div className="nav-caption">{group}</div>{NAV.filter(n=>n.group===group).map(n=>{const Icon=n.icon;return <button key={n.id} className={`nav-link ${page===n.id?'active':''}`} onClick={()=>go(n.id)}><Icon size={17}/><span>{n.label}</span>{n.id==='jarvis'&&<i className="nav-live"/>}</button>})}</div>)}
       </div>
-      <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><ShieldCheck size={16}/></div><b>Personal workspace</b><p>Your trade journal is stored locally on this device.</p><span>LOCAL DATA · V2</span></div><button className="nav-link" onClick={()=>setDark(v=>!v)}><Settings2 size={17}/><span>{dark?'Light appearance':'Appearance'}</span></button><div className="profile-row"><div className="avatar">GB</div><div><b>Workspace owner</b><small>Personal account</small></div><MoreHorizontal size={18}/></div></div>
+      <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><ShieldCheck size={16}/></div><b>Personal workspace</b><p>Your trade journal is stored locally on this device.</p><span>LOCAL DATA · V2</span></div><div className="profile-row"><div className="avatar">GB</div><div><b>Workspace owner</b><small>Personal account</small></div><MoreHorizontal size={18}/></div></div>
     </aside>
     <main className="main-area">
       <header className="topbar"><div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><b>{title}</b></div><div className="top-actions"><button className="icon-btn" title="Export local backup" aria-label="Export backup" onClick={exportBackup}><Download size={16}/></button><button className="icon-btn" title="Import local backup" aria-label="Import backup" onClick={()=>importInput.current?.click()}><Upload size={16}/></button><input ref={importInput} type="file" accept="application/json,.json" style={{display:'none'}} onChange={e=>importBackup(e.target.files?.[0])}/><div className="global-search"><Search size={16}/><input placeholder="Search your journal..." value={query} onChange={e=>setQuery(e.target.value)}/><kbd>⌘ K</kbd></div><button className="icon-btn" aria-label="Refresh data" onClick={refresh}><RefreshCw size={17}/></button><button className="icon-btn" aria-label="Notifications"><Bell size={17}/><i/></button><div className="top-avatar">GB</div></div></header>
@@ -150,7 +154,8 @@ export default function App(){
         <footer className="footer"><span>© 2026 BTrade Workspace</span><span><span className="footer-dot"/> Built for thoughtful market research</span></footer>
       </div>
     </main>
-    {modal&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(false)}}><form className="trade-modal" onSubmit={addTrade}><div className="modal-head"><div><div className="eyebrow">TRADE MANAGEMENT</div><h2>Record a trade</h2></div><button type="button" className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><div className="form-grid"><label>Currency pair<input required maxLength={8} value={form.pair} onChange={e=>setForm({...form,pair:e.target.value.toUpperCase()})}/></label><label>Position<select value={form.position} onChange={e=>setForm({...form,position:e.target.value})}><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></label><label>Net P&amp;L (USD)<input required type="number" step="0.01" value={form.pnl} onChange={e=>setForm({...form,pnl:e.target.value})}/></label><label>Lot size<input type="number" step="any" value={form.lot_size} onChange={e=>setForm({...form,lot_size:e.target.value})}/></label><label>Entry price<input type="number" step="any" value={form.entry_price} onChange={e=>setForm({...form,entry_price:e.target.value})}/></label><label>Exit price<input type="number" step="any" value={form.exit_price} onChange={e=>setForm({...form,exit_price:e.target.value})}/></label><label className="full-field">Opened at<input required type="datetime-local" value={form.opened_at} onChange={e=>setForm({...form,opened_at:e.target.value})}/></label><label className="full-field">Notes<textarea rows={3} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Reasoning, context, observations..."/></label></div><div className="modal-actions"><button type="button" className="btn-secondary" onClick={()=>setModal(false)}>Cancel</button><button className="btn-primary" disabled={busy}>{busy?'Saving...':'Save trade'}</button></div></form></div>}
+    {modal&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(false)}}><form className="trade-modal" onSubmit={addTrade}><div className="modal-head"><div><div className="eyebrow">TRADE MANAGEMENT</div><h2>Record a trade</h2></div><button type="button" className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><div className="form-grid trade-form-grid"><label className="pair-field">Currency pair<div className="pair-autocomplete"><input ref={pairInput} required maxLength={8} autoComplete="off" value={form.pair} placeholder="Type e.g. EU" onFocus={()=>setPairOpen(true)} onChange={e=>{setForm({...form,pair:e.target.value.toUpperCase()});setPairActive(0);setPairOpen(true)}} onKeyDown={e=>{const matches=["AUDCAD","AUDCHF","AUDJPY","AUDNZD","AUDUSD","CADCHF","CADJPY","CHFJPY","EURAUD","EURCAD","EURCHF","EURGBP","EURJPY","EURNZD","EURUSD","GBPAUD","GBPCAD","GBPCHF","GBPJPY","GBPNZD","GBPUSD","NZDCAD","NZDCHF","NZDJPY","NZDUSD","USDCAD","USDCHF","USDCNH","USDJPY","USDMXN","USDNOK","USDSEK","XAUUSD","XAGUSD"].filter(p=>p.startsWith(form.pair.toUpperCase()));if(e.key==='ArrowDown'&&matches.length){e.preventDefault();setPairOpen(true);setPairActive(v=>(v+1)%matches.length)}else if(e.key==='ArrowUp'&&matches.length){e.preventDefault();setPairOpen(true);setPairActive(v=>(v-1+matches.length)%matches.length)}else if(e.key==='Enter'&&pairOpen&&matches.length){e.preventDefault();setForm({...form,pair:matches[pairActive]||matches[0]});setPairOpen(false)}else if(e.key==='Escape')setPairOpen(false)}}/><ChevronDown size={15}/>{pairOpen&&form.pair&&<div className="pair-options">{["AUDCAD","AUDCHF","AUDJPY","AUDNZD","AUDUSD","CADCHF","CADJPY","CHFJPY","EURAUD","EURCAD","EURCHF","EURGBP","EURJPY","EURNZD","EURUSD","GBPAUD","GBPCAD","GBPCHF","GBPJPY","GBPNZD","GBPUSD","NZDCAD","NZDCHF","NZDJPY","NZDUSD","USDCAD","USDCHF","USDCNH","USDJPY","USDMXN","USDNOK","USDSEK","XAUUSD","XAGUSD"].filter(p=>p.startsWith(form.pair.toUpperCase())).slice(0,9).map((p,i)=><button type="button" key={p} className={i===pairActive?'active':''} onMouseDown={e=>e.preventDefault()} onClick={()=>{setForm({...form,pair:p});setPairOpen(false);pairInput.current?.blur()}}>{p}</button>)}{["AUDCAD","AUDCHF","AUDJPY","AUDNZD","AUDUSD","CADCHF","CADJPY","CHFJPY","EURAUD","EURCAD","EURCHF","EURGBP","EURJPY","EURNZD","EURUSD","GBPAUD","GBPCAD","GBPCHF","GBPJPY","GBPNZD","GBPUSD","NZDCAD","NZDCHF","NZDJPY","NZDUSD","USDCAD","USDCHF","USDCNH","USDJPY","USDMXN","USDNOK","USDSEK","XAUUSD","XAGUSD"].filter(p=>p.startsWith(form.pair.toUpperCase())).length===0&&<span>No matching pair</span>}</div>}</div></label><label>Position<select value={form.position} onChange={e=>setForm({...form,position:e.target.value})}><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></label><label>Net P&amp;L (USD)<input required type="number" step="0.01" value={form.pnl} onChange={e=>setForm({...form,pnl:e.target.value})}/></label><label>Lot size<input required type="number" min="0" step="any" value={form.lot_size} onChange={e=>setForm({...form,lot_size:e.target.value})}/></label><label className="full-field">Date (MM/DD/YYYY)<input required type="date" value={form.opened_at} onChange={e=>setForm({...form,opened_at:e.target.value})}/></label></div><div className="modal-actions"><button type="button" className="btn-secondary" onClick={()=>setModal(false)}>Cancel</button><button className="btn-primary" disabled={busy}>{busy?'Saving...':'Save trade'}</button></div></form></div>}
+    {showIntro&&<CosmicIntro onEnter={()=>{sessionStorage.setItem('btrade-intro-seen','1');setShowIntro(false)}}/>}
     {toast&&<div className="toast"><span>✓</span>{toast}</div>}
   </div>;
 }
