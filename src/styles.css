@@ -201,3 +201,43 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 @media(prefers-reduced-motion:reduce){.etched-intro-content{animation:none}}
 
 .home-accretion-bg .plasma-web-background{pointer-events:none}
+
+
+/* Workspace-wide cosmic canvas and corrected desktop alignment */
+.app-shell{position:relative;isolation:isolate;min-height:100vh;background:#05080e}
+.app-shell>.home-accretion-bg{position:fixed;inset:0;z-index:0;display:block;overflow:hidden;pointer-events:none;background:#05080e}
+.app-shell>.home-accretion-bg .plasma-web-background{position:absolute;inset:0;width:100%;height:100%;opacity:.9;pointer-events:none}
+.app-shell>.home-accretion-bg canvas{display:block;width:100%;height:100%}
+.app-shell>.home-accretion-bg .home-accretion-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,7,13,.34),rgba(3,7,13,.12) 48%,rgba(3,7,13,.34)),linear-gradient(0deg,rgba(3,7,13,.4),rgba(3,7,13,.12) 48%,rgba(3,7,13,.3))}
+.app-shell>.sidebar{z-index:3;background:rgba(5,10,17,.57)!important;backdrop-filter:blur(19px) saturate(125%);-webkit-backdrop-filter:blur(19px) saturate(125%);border-right:1px solid rgba(180,202,218,.16)!important}
+.app-shell>.main-area{position:relative;z-index:1;margin-left:252px!important;width:calc(100% - 252px);min-width:0;background:transparent}
+.app-shell>.main-area>.topbar{background:rgba(5,9,15,.48)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:rgba(180,202,218,.13)}
+.app-shell .page-content{width:100%;max-width:none;margin:0;padding:37px 42px 22px}
+.app-shell .page-content .stat-card,
+.app-shell .page-content .panel,
+.app-shell .page-content .news-card,
+.app-shell .page-content .forex-ticker-panel,
+.app-shell .page-content .jarvis-banner,
+.app-shell .page-content .config-panel,
+.app-shell .page-content .report-panel,
+.app-shell .page-content .insight-panel{background:rgba(8,15,24,.62);border-color:rgba(174,199,218,.17);backdrop-filter:blur(15px) saturate(120%);-webkit-backdrop-filter:blur(15px) saturate(120%);box-shadow:0 14px 44px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)}
+.app-shell .page-content .forex-ticker-panel{background:rgba(9,17,27,.5)!important}
+.app-shell .page-content .ticker-heading{background:rgba(3,8,14,.2);border-color:rgba(174,199,218,.12)}
+.app-shell .page-content .footer{color:rgba(187,205,219,.58)}
+.app-shell .nav-link{color:rgba(213,225,235,.72)}
+.app-shell .nav-link:hover{background:rgba(113,160,177,.14);color:#f1f7fb}
+.app-shell .nav-link.active{background:rgba(109,164,174,.24);color:#f2f8fb;box-shadow:inset 0 0 0 1px rgba(157,218,224,.12)}
+.app-shell .nav-link.active svg{color:#9ce0df}
+.app-shell .nav-live{box-shadow:0 0 0 4px rgba(112,196,173,.16)}
+.app-shell .nav-caption{color:rgba(185,205,218,.55)}
+.app-shell .plan-card{background:rgba(8,15,24,.45)!important;border-color:rgba(174,199,218,.14)!important}
+.app-shell .profile-row{border-color:rgba(174,199,218,.14)}
+.app-shell .page-head h1,.app-shell .panel-heading h2,.app-shell .stat-value{color:#eef5fa}
+@media(max-width:900px){
+ .app-shell>.main-area{margin-left:218px!important;width:calc(100% - 218px)}
+ .app-shell .page-content{padding:28px 22px 20px}
+}
+@media(max-width:680px){
+ .app-shell>.main-area{margin-left:66px!important;width:calc(100% - 66px)}
+ .app-shell .page-content{padding:22px 14px 18px}
+}
