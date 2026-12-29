@@ -94,3 +94,34 @@
 @media(prefers-reduced-motion:reduce){.page-enter{animation:none}.nav-link:hover{transform:none}}
 
 .theme-dark .ff-calendar-frame iframe{filter:invert(.88) hue-rotate(180deg)}
+
+/* Economic calendar refresh, responsive type and clean scrollbar-free surfaces */
+.tv-calendar-page{display:grid;gap:14px}
+.tv-calendar-header{padding:20px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.tv-calendar-header h2{font:800 21px Manrope;margin:3px 0 6px}
+.tv-calendar-header p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;max-width:620px}
+.calendar-mode-switch{display:flex;gap:5px;padding:4px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);flex-shrink:0}
+.calendar-mode-switch button{border:0;background:transparent;color:var(--muted);padding:10px 14px;border-radius:7px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.calendar-mode-switch button.selected{background:var(--surface);color:var(--ink);box-shadow:0 2px 9px rgba(0,0,0,.08)}
+.tv-calendar-shell{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.tv-calendar-caption{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.tv-calendar-caption>span{font-weight:800;letter-spacing:.8px;color:var(--ink)}
+.tv-calendar-caption i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#45b77b;margin-right:7px;box-shadow:0 0 0 4px rgba(69,183,123,.12)}
+.tv-calendar-custom{width:100%;min-height:680px;padding:0 12px}
+.tv-calendar-custom iframe{width:100%!important;max-width:100%!important}
+.tv-calendar-footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}
+.tv-calendar-footer a{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:700;white-space:nowrap}
+.theme-dark .tv-calendar-shell{background:var(--surface)}
+.theme-dark .tv-calendar-caption{border-color:var(--line)}
+.theme-dark .calendar-mode-switch button.selected{background:#303b34;color:#f1f4f0}
+.side-scroll,.main-area,.page-content{scrollbar-width:none;-ms-overflow-style:none}
+.side-scroll::-webkit-scrollbar,.main-area::-webkit-scrollbar,.page-content::-webkit-scrollbar{display:none;width:0;height:0}
+html,body{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+.page-head h1{font-size:36px}
+.page-head p,.panel-heading p,.tv-calendar-header p{font-size:13px}
+.panel-heading h2{font-size:19px}
+.stat-label,.eyebrow,.data-table th{font-size:11px}
+.stat-value{font-size:31px}
+.nav-link{font-size:13px}
+@media(max-width:700px){.tv-calendar-header{align-items:flex-start;flex-direction:column}.calendar-mode-switch{width:100%}.calendar-mode-switch button{flex:1;justify-content:center}.tv-calendar-caption,.tv-calendar-footer{align-items:flex-start;flex-direction:column}.tv-calendar-custom{padding:0 4px}}
