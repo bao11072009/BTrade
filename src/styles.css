@@ -199,3 +199,5 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 @keyframes etchedIntroIn{from{opacity:0;transform:translateY(15px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(max-width:600px){.etched-intro-kicker{font-size:8px;letter-spacing:3px}.etched-intro-content h1{letter-spacing:-2px}.etched-intro-content p{max-width:300px}.etched-intro-brand{margin-top:60px}}
 @media(prefers-reduced-motion:reduce){.etched-intro-content{animation:none}}
+
+.home-accretion-bg .etched-accretion{pointer-events:none}
