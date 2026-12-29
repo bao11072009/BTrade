@@ -147,17 +147,7 @@ const server=http.createServer(async(req,res)=>{
       items.forEach(item=>{item.importanceScore=classifyNews(item).score;});items.sort((a,b)=>(b.importanceScore-a.importanceScore)||new Date(b.publishedAt||0)-new Date(a.publishedAt||0));newsCache={at:Date.now(),items:items.slice(0,35),errors};return send(res,200,{items:newsCache.items,errors,cached:false});
     }
     if(req.method==="GET"&&url.pathname==="/api/calendar"){
-      const now=Date.now(),day=86400000;
-      const demo=[
-        ["Central Bank Policy Update","USD","HIGH",1],
-        ["Manufacturing PMI","EUR","MEDIUM",2],
-        ["Employment Data","AUD","MEDIUM",3],
-        ["Inflation Report","GBP","HIGH",4],
-        ["Retail Sales","USD","MEDIUM",5],
-        ["Central Bank Speech","CAD","MEDIUM",6],
-        ["GDP Release","JPY","HIGH",7]
-      ].map(([title,currency,impact,offset])=>({title,currency,impact,time:new Date(now+offset*day).toISOString(),note:"Illustrative placeholder — verify the official calendar before relying on this event."}));
-      return send(res,200,{provider:"Demo schedule (not live)",live:false,windowDays:7,events:demo});
+      return send(res,200,{provider:"TradingView Economic Calendar widget",live:true,events:[],note:"Calendar is rendered directly from the external TradingView widget; no fabricated placeholder events are returned by this API."});
     }
     if(req.method==="POST"&&url.pathname==="/api/jarvis/analyze"){
       const body=await readBody(req),strategy=body.strategy||{},news=Array.isArray(body.news)?body.news:[],events=Array.isArray(body.events)?body.events:[];
