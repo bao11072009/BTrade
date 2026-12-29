@@ -308,3 +308,28 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
 .slhtte-ready .slhtte-photo{filter:grayscale(1) contrast(1.1) brightness(.78);opacity:.94}
 @media(max-width:760px){.slhtte-photo{width:29vw;height:35vh}.slhtte-photo-0{left:5vw;top:37%;transform:translateY(-50%)}.slhtte-photo-1{left:50%;top:50%;transform:translate(-50%,-50%)}.slhtte-photo-2{right:5vw;top:63%;transform:translateY(-50%)}.slhtte-wordmark{font-size:clamp(62px,15vw,112px)}.slhtte-quote{top:auto;bottom:calc(5vh + 62px);font-size:8px;letter-spacing:.14em}}
 @media(prefers-reduced-motion:reduce){.slhtte-photo,.slhtte-enter{transition:none}}
+
+
+/* BTrade calendar controls: Month/Year belongs to the PnL calendar only. */
+.pnl-calendar-controls{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:10px}
+.pnl-calendar-controls .calendar-mode-switch{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025)}
+.pnl-calendar-controls .calendar-mode-switch button{display:flex;align-items:center;gap:7px;padding:8px 11px;border:0;border-radius:5px;background:transparent;color:var(--muted);font:600 10px Manrope,sans-serif;cursor:pointer}
+.pnl-calendar-controls .calendar-mode-switch button.selected{background:rgba(132,181,188,.17);color:#e8f5f5;box-shadow:inset 0 0 0 1px rgba(151,211,215,.16)}
+.pnl-calendar-controls .year-controls{gap:8px;color:var(--text)}
+.pnl-month-grid.single{grid-template-columns:minmax(0,1fr);max-width:920px;margin-inline:auto}
+.pnl-month-grid.single .pnl-month{padding:18px}
+.pnl-month-grid.single .pnl-days,.pnl-month-grid.single .pnl-weekdays{gap:6px}
+.pnl-month-grid.single .pnl-day{min-height:54px}
+.pnl-month-grid.single .pnl-day b{font-size:11px}
+.pnl-month-grid.single .pnl-day small{font-size:9px}
+.calendar-source-note{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:10px;white-space:nowrap}
+.slhtte-photo-0{object-position:center 22%}
+.slhtte-photo-1{object-position:center 28%}
+.slhtte-photo-2{object-position:center center}
+.slhtte-exiting{pointer-events:none;animation:slhtteWorkspaceExit .72s cubic-bezier(.65,0,.25,1) both}
+@keyframes slhtteWorkspaceExit{0%{opacity:1;transform:scale(1);filter:blur(0)}45%{opacity:.78;transform:scale(1.025);filter:blur(1px)}100%{opacity:0;transform:scale(1.065);filter:blur(8px)}}
+@media(max-width:760px){
+ .pnl-calendar-controls{align-items:flex-start}
+ .pnl-month-grid.single .pnl-day{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){.slhtte-exiting{animation:none;opacity:0}}
