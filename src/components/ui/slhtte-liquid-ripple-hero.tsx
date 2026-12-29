@@ -141,8 +141,8 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
       gl!.bindFramebuffer(gl!.FRAMEBUFFER,fbo);gl!.framebufferTexture2D(gl!.FRAMEBUFFER,gl!.COLOR_ATTACHMENT0,gl!.TEXTURE_2D,fieldTex,0);gl!.bindFramebuffer(gl!.FRAMEBUFFER,null);
     };
     const add=(x:number,y:number,now:number)=>{if(ripples.length>=MAX)ripples.shift();ripples.push({x,y,born:now,angle});angle+=2.4;};
-    const pointer=(e:PointerEvent)=>{if(e.pointerType==="touch")return;const r=el.getBoundingClientRect();const now=performance.now();if(now-lastDrop<15)return;lastDrop=now;add(e.clientX-r.left,e.clientY-r.top,now);};
-    const touch=(e:TouchEvent)=>{const r=el.getBoundingClientRect(),now=performance.now();for(const t of Array.from(e.changedTouches)){if(now-lastDrop<15)continue;lastDrop=now;add(t.clientX-r.left,t.clientY-r.top,now);}};
+    const pointer=(e:PointerEvent)=>{if(e.pointerType==="touch")return;const r=el.getBoundingClientRect();const now=performance.now();if(now-lastDrop<15)return;lastDrop=now;add(e.clientX-r.left,e.clientY-r.top,now);wake();};
+    const touch=(e:TouchEvent)=>{const r=el.getBoundingClientRect(),now=performance.now();for(const t of Array.from(e.changedTouches)){if(now-lastDrop<15)continue;lastDrop=now;add(t.clientX-r.left,t.clientY-r.top,now);}wake();};
     const onContextLost=(e:Event)=>{e.preventDefault();cancelAnimationFrame(raf);};
     const draw=(now:number)=>{
       if(disposed)return;
@@ -158,6 +158,7 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
       if(ripples.length||sweep)raf=requestAnimationFrame(draw);
     };
     const schedule=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+    const wake=()=>schedule();
     const enterSweep=()=>{sweep=true;sweepStart=performance.now();schedule();};
     const observer=new ResizeObserver(()=>{resize();schedule();});observer.observe(el);
     window.addEventListener("pointermove",pointer);window.addEventListener("touchstart",touch,{passive:true});window.addEventListener("touchmove",touch,{passive:true});cv.addEventListener("webglcontextlost",onContextLost);
