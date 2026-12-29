@@ -92,3 +92,5 @@
 @media(max-width:1050px){.pnl-month-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.pnl-month-grid{grid-template-columns:1fr}.pnl-summary{grid-template-columns:1fr}.year-controls{justify-content:flex-start}.pnl-day{min-height:37px}}
 @media(prefers-reduced-motion:reduce){.page-enter{animation:none}.nav-link:hover{transform:none}}
+
+.theme-dark .ff-calendar-frame iframe{filter:invert(.88) hue-rotate(180deg)}
