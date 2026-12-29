@@ -8,7 +8,9 @@ const { URL } = require("node:url");
 const ROOT = __dirname;
 const DIST = path.join(ROOT, "dist");
 const PUBLIC = fs.existsSync(path.join(DIST, "index.html")) ? DIST : path.join(ROOT, "public");
-const DATA_FILE = path.join(ROOT, "btrade-data.json");
+const DATA_DIR = process.env.BTRADE_DATA_DIR || process.env.RENDER_DISK_PATH || ROOT;
+fs.mkdirSync(DATA_DIR,{recursive:true});
+const DATA_FILE = path.join(DATA_DIR, "btrade-data.json");
 const PORT = Number(process.env.PORT || 3000);
 let store = { nextId: 1, trades: [] };
 
@@ -69,6 +71,9 @@ function classifyNews(item){
   const text=(String(item.title||"")+" "+String(item.summary||"")).toLowerCase();
   const rules=[
     {keys:["fomc","federal reserve","fed rate","interest rate decision","rate decision","central bank"],score:5,impact:"CRITICAL",why:"Central-bank policy can reprice interest-rate expectations and currency yields.",effect:"The relevant currency may reprice and volatility may rise. Direction depends on the decision versus what markets already expect.",watch:"Policy statement, rate path, press conference and changes in market expectations.",currencies:["USD","EUR","GBP","JPY","CHF","CAD","AUD","NZD"]},
+    {keys:["election","presidential vote","parliament","prime minister","president resign","government collapse","coalition","political crisis","snap election","congress","white house","tariff","trade war","sanctions","geopolitical","military escalation"],score:5,impact:"HIGH",why:"Political decisions and geopolitical shifts can change trade policy, fiscal expectations, sanctions exposure and global risk appetite.",effect:"Currencies may respond through safe-haven flows, trade expectations and repricing of economic policy. The direction depends on the confirmed policy details and what markets had already priced in.",watch:"Official government statements, enacted policy versus campaign rhetoric, implementation dates, diplomatic responses and cross-asset reaction.",currencies:["USD","EUR","GBP","JPY","CHF","CAD","AUD","NZD"]},
+    {keys:["gold","bullion","xau","precious metal","gold price"],score:4,impact:"HIGH",why:"Gold often reacts to real yields, the US dollar, inflation expectations and safe-haven demand. Large moves can signal a shift in the same macro forces affecting major FX pairs.",effect:"A gold move may coincide with USD and safe-haven currency repricing, but gold and currencies do not have a fixed one-way relationship.",watch:"Gold spot/futures move, US real yields, broad USD direction and whether the catalyst is rates, inflation or geopolitical risk.",currencies:["USD","JPY","CHF","AUD","CAD"]},
+    {keys:["dollar index","dxy","treasury yield","us bond yield","us debt","debt ceiling","federal budget","us government shutdown","us treasury"],score:5,impact:"HIGH",why:"US dollar liquidity, Treasury yields and fiscal credibility influence global funding conditions and the relative return on USD assets.",effect:"A sharp repricing in US yields or confidence can affect USD pairs and global risk sentiment; the reaction depends on the reason behind the move.",watch:"US Treasury yields, real yields, DXY, Fed expectations and official fiscal developments.",currencies:["USD","EUR","GBP","JPY","CHF","CAD","AUD","NZD"]},
     {keys:["inflation","consumer price index"," cpi","producer price","ppi","core prices"],score:5,impact:"HIGH",why:"Inflation data can change expectations for future monetary policy.",effect:"The reported currency may react as markets reassess the likely rate path; the surprise versus consensus is important.",watch:"Actual versus forecast, core inflation and revisions.",currencies:["USD","EUR","GBP","JPY","CHF","CAD","AUD","NZD"]},
     {keys:["nonfarm","payroll","unemployment","jobs report","employment"],score:5,impact:"HIGH",why:"Labour-market data influences growth expectations and central-bank decisions.",effect:"A material surprise may affect the relevant currency and broader risk sentiment.",watch:"Employment, wages, unemployment and revisions.",currencies:["USD","EUR","GBP","JPY","CAD","AUD","NZD"]},
     {keys:["war","sanction","military","conflict","attack","ceasefire","geopolitical"],score:5,impact:"HIGH",why:"Geopolitical developments can affect safe-haven demand, energy prices and risk appetite.",effect:"Safe-haven and commodity-linked currencies may react; direction depends on verified developments.",watch:"Official updates, escalation or de-escalation, and energy-market reaction.",currencies:["USD","JPY","CHF","CAD"]},
@@ -131,6 +136,20 @@ const server=http.createServer(async(req,res)=>{
   try{
     if(req.method==="GET"&&url.pathname==="/api/health")return send(res,200,{ok:true,version:"3.0.0",storage:"JSON file",dependencies:[]});
     if(req.method==="GET"&&url.pathname==="/api/trades")return send(res,200,store.trades.slice().sort((a,b)=>new Date(b.opened_at)-new Date(a.opened_at)));
+    if(req.method==="POST"&&url.pathname==="/api/trades/restore"){
+      const body=await readBody(req),incoming=Array.isArray(body.trades)?body.trades:[];
+      if(store.trades.length)return send(res,409,{error:"Restore is only allowed when server trade storage is empty."});
+      if(incoming.length>50000)return send(res,413,{error:"Too many trade records."});
+      const restored=[];
+      for(const raw of incoming){
+        const pair=String(raw.pair||"").toUpperCase().replace(/[^A-Z0-9_]/g,"").slice(0,12),position=String(raw.position||"").toUpperCase(),pnl=Number(raw.pnl);
+        if(!/^[A-Z0-9]{6,8}$/.test(pair)||!["LONG","SHORT"].includes(position)||!Number.isFinite(pnl)||!raw.opened_at||!raw.session)continue;
+        const id=Number.isSafeInteger(Number(raw.id))&&Number(raw.id)>0?Number(raw.id):store.nextId++;
+        restored.push({...raw,id,pair,position,pnl,notes:String(raw.notes||"").slice(0,2000)});
+      }
+      store.trades=restored;store.nextId=Math.max(1,...restored.map(t=>Number(t.id)+1));persist();
+      return send(res,200,{restored:restored.length});
+    }
     if(req.method==="POST"&&url.pathname==="/api/trades"){
       const t=await readBody(req),pair=String(t.pair||"").toUpperCase().replace(/[^A-Z0-9_]/g,"").slice(0,12),position=String(t.position||"").toUpperCase(),pnl=Number(t.pnl);
       if(!/^[A-Z0-9]{6,8}$/.test(pair)||!["LONG","SHORT"].includes(position)||!Number.isFinite(pnl)||!t.opened_at||!t.session)return send(res,400,{error:"Invalid trade. Check pair, position, PnL, date and session."});
