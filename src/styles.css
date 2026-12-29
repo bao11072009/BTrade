@@ -265,42 +265,59 @@ html,body{background:#080d13;color-scheme:dark}.app-shell{--bg:#080d13;--surface
  .app-shell .page-content{padding:24px 14px 18px 10px!important}
 }
 
-/* Etched Accretion composition: broad inclined disc, black event horizon, bright jets. */
-.cosmic-intro{background:#030407!important}
-.cosmic-intro .intro-accretion{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.cosmic-intro .etched-intro-shade{
- background:linear-gradient(180deg,rgba(2,3,7,.12),rgba(2,3,7,.05) 42%,rgba(2,3,7,.68)),
- radial-gradient(ellipse at 52% 43%,transparent 20%,rgba(2,3,7,.18) 72%,rgba(2,3,7,.62) 100%)!important;
-}
-.etched-intro-content{
- position:absolute!important;left:clamp(28px,5.5vw,86px)!important;right:auto!important;
- bottom:clamp(32px,7vh,74px)!important;top:auto!important;
- width:min(650px,88vw)!important;padding:0!important;text-align:left!important;
- align-items:flex-start!important;pointer-events:none;
-}
-.etched-intro-kicker{margin-bottom:17px!important;letter-spacing:4px!important}
-.etched-intro-content h1{
- font-size:clamp(42px,6.2vw,78px)!important;line-height:.98!important;
- letter-spacing:-3.8px!important;font-weight:300!important;
-}
-.etched-intro-content h1 em{color:#ff4352!important;font-style:italic!important}
-.etched-intro-content p{
- margin:18px 0 22px!important;font-size:12px!important;
- letter-spacing:1.5px!important;color:rgba(226,230,238,.72)!important;
-}
-.etched-intro-content button{pointer-events:auto!important}
-.etched-intro-brand{
- margin-top:22px!important;gap:7px!important;
- font-size:8px!important;letter-spacing:2.5px!important;
- color:rgba(220,225,232,.46)!important;
-}
-.etched-intro-brand i{
- width:16px!important;height:16px!important;font-size:8px!important;
- border-color:rgba(212,220,231,.32)!important;color:rgba(230,235,242,.65)!important;
-}
-@media(max-width:600px){
- .etched-intro-content{left:22px!important;bottom:28px!important;width:calc(100% - 44px)!important}
- .etched-intro-content h1{font-size:43px!important;letter-spacing:-2px!important}
- .etched-intro-kicker{font-size:8px!important}
-}
 
+/* BTrade intro — minimal liquid-cosmos wordmark */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&family=Manrope:wght@300;400;500&display=swap');
+.cosmic-intro.slhtte-inspired-intro{
+  position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;
+  display:grid;place-items:center;background:#030407;color:#f3f4f5;
+  cursor:crosshair;
+}
+.cosmic-intro .intro-accretion{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.cosmic-intro .intro-accretion canvas{display:block;width:100%;height:100%}
+.cosmic-intro .intro-atmosphere{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(26,34,49,.10),transparent 38%),
+    linear-gradient(180deg,rgba(2,3,7,.10),rgba(2,3,7,.02) 45%,rgba(2,3,7,.50)),
+    radial-gradient(ellipse at center,transparent 30%,rgba(1,2,5,.38) 100%);
+}
+.intro-wordmark-wrap{
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;transform:translateY(1.5vh);
+  width:min(92vw,1100px);pointer-events:none;
+}
+.intro-wordmark{
+  display:flex;align-items:baseline;justify-content:center;gap:clamp(1px,.35vw,6px);
+  border:0;padding:0 0 5px;background:transparent;color:#f3f2ee;
+  cursor:pointer;pointer-events:auto;line-height:.9;
+  font-size:clamp(66px,12.6vw,172px);letter-spacing:-.075em;
+  text-shadow:0 2px 34px rgba(224,232,244,.13);
+  transition:transform .65s cubic-bezier(.2,.75,.2,1),filter .5s ease;
+}
+.intro-wordmark:hover{transform:scale(1.025);filter:brightness(1.2)}
+.intro-wordmark:focus-visible{outline:1px solid rgba(235,240,248,.7);outline-offset:15px;border-radius:3px}
+.intro-wordmark .wm-serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-.09em}
+.intro-wordmark .wm-sans{font-family:'Manrope',sans-serif;font-weight:300;letter-spacing:-.105em}
+.intro-wordmark .wm-italic{font-style:italic}
+.intro-quote{
+  margin:clamp(19px,3.1vh,34px) 0 0;
+  color:rgba(224,231,239,.76);font:300 clamp(10px,1.05vw,13px)/1.5 'DM Sans',sans-serif;
+  letter-spacing:.19em;text-transform:uppercase;
+  text-shadow:0 1px 15px rgba(0,0,0,.65);
+}
+.intro-enter-hint{
+  position:absolute;z-index:2;bottom:clamp(24px,4.5vh,48px);left:50%;
+  transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+  color:rgba(218,227,237,.44);font:400 8px 'DM Sans',sans-serif;letter-spacing:.22em;
+  pointer-events:none;white-space:nowrap;
+}
+.intro-enter-hint span{width:4px;height:4px;border-radius:50%;background:#b8c9d9;box-shadow:0 0 12px #b8c9d9}
+@media(max-width:600px){
+ .intro-wordmark{font-size:clamp(54px,15vw,92px);letter-spacing:-.08em}
+ .intro-quote{font-size:9px;letter-spacing:.12em;margin-top:22px}
+ .intro-enter-hint{bottom:24px}
+}
+@media(prefers-reduced-motion:reduce){
+ .intro-wordmark{transition:none}
+}
