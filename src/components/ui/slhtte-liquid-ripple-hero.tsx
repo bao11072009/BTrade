@@ -6,7 +6,7 @@ type Ripple = { x: number; y: number; born: number; angle: number };
 
 const photos = [
   "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Warren_Buffett_KU_Visit.jpg/1280px-Warren_Buffett_KU_Visit.jpg",
-  "https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin_Franklin.png?width=1200",
+  "https://upload.wikimedia.org/wikipedia/commons/e/ed/Benjamin_Franklin.png",
   "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&fm=jpg&q=90&w=1600",
 ];
 
@@ -56,14 +56,18 @@ uniform sampler2D image1;
 uniform sampler2D image2;
 uniform vec4 rect0; uniform vec4 rect1; uniform vec4 rect2;
 uniform vec2 resolution;
+uniform vec3 imageAspect;
 out vec4 color;
 float inside(vec2 p,vec4 r){
   vec2 aa=max(fwidth(p),vec2(1.0));
   return smoothstep(r.x-aa.x,r.x+aa.x,p.x)* (1.0-smoothstep(r.x+r.z-aa.x,r.x+r.z+aa.x,p.x))*
          smoothstep(r.y-aa.y,r.y+aa.y,p.y)* (1.0-smoothstep(r.y+r.w-aa.y,r.y+r.w+aa.y,p.y));
 }
-vec3 photo(sampler2D tex,vec4 r,vec2 p){
+vec3 photo(sampler2D tex,vec4 r,vec2 p,float sourceAspect){
   vec2 q=clamp((p-r.xy)/r.zw,0.0,1.0);
+  float boxAspect=r.z/r.w;
+  if(sourceAspect>boxAspect) q.x=(q.x-0.5)*(boxAspect/sourceAspect)+0.5;
+  else q.y=(q.y-0.5)*(sourceAspect/boxAspect)+0.5;
   vec3 rgb=texture(tex,q).rgb;
   float luminance=dot(rgb,vec3(0.2126,0.7152,0.0722));
   return vec3(luminance);
@@ -74,10 +78,10 @@ void main(){
   float a=6.2831853*f;
   vec2 p=screen+vec2(sin(a),cos(a))*f*150.0;
   float a0=inside(p,rect0),a1=inside(p,rect1),a2=inside(p,rect2);
-  vec3 c=vec3(0.0);
-  c=mix(c,photo(image0,rect0,p),a0);
-  c=mix(c,photo(image1,rect1,p),a1);
-  c=mix(c,photo(image2,rect2,p),a2);
+  vec3 c=vec3(0.885,0.895,0.905);
+  c=mix(c,photo(image0,rect0,p,imageAspect.x),a0);
+  c=mix(c,photo(image1,rect1,p,imageAspect.y),a1);
+  c=mix(c,photo(image2,rect2,p,imageAspect.z),a2);
   color=vec4(c,1.0);
 }`;
 
@@ -142,7 +146,7 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
     const textures=images.map(()=>{const t=gl!.createTexture();gl!.bindTexture(gl!.TEXTURE_2D,t);gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,1,1,0,gl!.RGBA,gl!.UNSIGNED_BYTE,new Uint8Array([12,14,18,255]));gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MIN_FILTER,gl!.LINEAR_MIPMAP_LINEAR);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MAG_FILTER,gl!.LINEAR);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_S,gl!.CLAMP_TO_EDGE);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_T,gl!.CLAMP_TO_EDGE);return t;});
     const uniform=(p:WebGLProgram,n:string)=>gl!.getUniformLocation(p,n);
     const fu=uniform(fieldProgram,"resolution");
-    const su={resolution:uniform(sceneProgram,"resolution"),field:uniform(sceneProgram,"field"),images:[0,1,2].map(i=>uniform(sceneProgram,"image"+i)),rects:[0,1,2].map(i=>uniform(sceneProgram,"rect"+i))};
+    const su={resolution:uniform(sceneProgram,"resolution"),field:uniform(sceneProgram,"field"),images:[0,1,2].map(i=>uniform(sceneProgram,"image"+i)),rects:[0,1,2].map(i=>uniform(sceneProgram,"rect"+i)),imageAspect:uniform(sceneProgram,"imageAspect")};
     const instanceData=new Float32Array(MAX*5);
     const resize=()=>{
       const r=el.getBoundingClientRect(); width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,1.75);
@@ -163,7 +167,7 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
       for(let i=ripples.length-1;i>=0;i--){const rp=ripples[i],t=(now-rp.born)/1000;if(t>=life){ripples.splice(i,1);continue;}const fade=t>2?1-Math.pow((t-2)/.6,2):1;const b=count*5;instanceData[b]=rp.x;instanceData[b+1]=rp.y;instanceData[b+2]=(600-410*Math.exp(-t/.9))*.5;instanceData[b+3]=.5*Math.exp(-t/.33)*Math.max(0,fade);instanceData[b+4]=rp.angle+.5*t;count++;}
       gl!.bindFramebuffer(gl!.FRAMEBUFFER,fbo);gl!.viewport(0,0,fieldW,fieldH);gl!.clearColor(0,0,0,0);gl!.clear(gl!.COLOR_BUFFER_BIT);
       if(count){gl!.enable(gl!.BLEND);gl!.blendFunc(gl!.ONE,gl!.ONE);gl!.useProgram(fieldProgram);gl!.uniform2f(fu,width,height);gl!.bindVertexArray(fieldVao);gl!.bindBuffer(gl!.ARRAY_BUFFER,instances);gl!.bufferSubData(gl!.ARRAY_BUFFER,0,instanceData.subarray(0,count*5));gl!.drawArraysInstanced(gl!.TRIANGLES,0,6,count);gl!.disable(gl!.BLEND);}
-      gl!.bindFramebuffer(gl!.FRAMEBUFFER,null);gl!.viewport(0,0,cv.width,cv.height);gl!.useProgram(sceneProgram);gl!.uniform2f(su.resolution,width,height);
+      gl!.bindFramebuffer(gl!.FRAMEBUFFER,null);gl!.viewport(0,0,cv.width,cv.height);gl!.useProgram(sceneProgram);gl!.uniform2f(su.resolution,width,height);gl!.uniform3f(su.imageAspect,...images.map(img=>img.naturalWidth/Math.max(1,img.naturalHeight)) as [number,number,number]);
       gl!.activeTexture(gl!.TEXTURE0);gl!.bindTexture(gl!.TEXTURE_2D,fieldTex);gl!.uniform1i(su.field,0);
       textures.forEach((t,i)=>{gl!.activeTexture(gl!.TEXTURE1+i);gl!.bindTexture(gl!.TEXTURE_2D,t);gl!.uniform1i(su.images[i],i+1);const r=images[i].getBoundingClientRect(),hr=el.getBoundingClientRect();gl!.uniform4f(su.rects[i],r.left-hr.left,r.top-hr.top,r.width,r.height);});
       gl!.bindVertexArray(sceneVao);gl!.drawArrays(gl!.TRIANGLES,0,6);gl!.bindVertexArray(null);
