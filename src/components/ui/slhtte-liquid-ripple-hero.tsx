@@ -78,7 +78,7 @@ void main(){
   float a=6.2831853*f;
   vec2 p=screen+vec2(sin(a),cos(a))*f*150.0;
   float a0=inside(p,rect0),a1=inside(p,rect1),a2=inside(p,rect2);
-  vec3 c=vec3(0.885,0.895,0.905);
+  vec3 c=vec3(0.945,0.95,0.955);
   c=mix(c,photo(image0,rect0,p,imageAspect.x),a0);
   c=mix(c,photo(image1,rect1,p,imageAspect.y),a1);
   c=mix(c,photo(image2,rect2,p,imageAspect.z),a2);
