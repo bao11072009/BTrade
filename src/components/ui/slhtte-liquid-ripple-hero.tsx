@@ -121,7 +121,7 @@ export default function SlhtteLiquidRippleHero({ onEnter }: { onEnter: () => voi
     gl.bindBuffer(gl.ARRAY_BUFFER,quadBuffer); gl.bufferData(gl.ARRAY_BUFFER,quad,gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
     gl.bindBuffer(gl.ARRAY_BUFFER,instances); gl.bufferData(gl.ARRAY_BUFFER,MAX*5*4,gl.DYNAMIC_DRAW);
-    for(let i=1;i<=4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===1?2:1,gl.FLOAT,false,20,i===1?0:(i-1)*4);gl.vertexAttribDivisor(i,1);}
+    for(let i=1;i<=4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===1?2:1,gl.FLOAT,false,20,i===1?0:i*4);gl.vertexAttribDivisor(i,1);}
     gl.bindVertexArray(sceneVao); gl.bindBuffer(gl.ARRAY_BUFFER,quadBuffer);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0); gl.bindVertexArray(null);
 
